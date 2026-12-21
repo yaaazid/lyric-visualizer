@@ -207,6 +207,29 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .glass .lg .ln .sw{--p:-20%;display:inline-block;color:transparent;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.32) calc(var(--p) + 20%));-webkit-background-clip:text;background-clip:text;transition:--p .09s linear,transform .6s cubic-bezier(.22,1,.36,1)}
 .glass .lg .ln .sw.on{transform:translateY(-.06em)}
 
+/* glass layout C: widget */
+.glass .pill{position:absolute;top:6vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;border-radius:999px;width:min(36vw,440px);z-index:3;
+  background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.95),inset -1.5px -1.5px 1px -1px rgba(255,255,255,.4),0 20px 50px rgba(0,0,0,.5)}
+.glass .pill .cv{width:46px;height:46px;border-radius:13px;flex:none;background:linear-gradient(135deg,#d2d5db,#3a3d45) center/cover;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.glass .pill .tt{flex:1;min-width:0}
+.glass .pill .t1{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glass .pill .t2{font-size:12px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.glass .pill .pb{height:4px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:7px;overflow:hidden}
+.glass .pill .pb i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
+.glass .card.lg.c3{height:min(56vh,560px);width:min(72vw,118vh);margin-top:9vh;padding:0 5vw;display:flex;flex-direction:column;justify-content:center;gap:3.2vh;text-align:left}
+.c3 .pv,.c3 .nx{position:relative;font-weight:800;font-size:min(2.3vw,3.6vh);line-height:1.2;color:rgba(255,255,255,.3);filter:blur(1.2px);transform-origin:left center;min-height:1.2em}
+.c3 .cu{position:relative;font-weight:800;line-height:1.08;letter-spacing:-.02em;transform-origin:left center}
+.c3 .pv{animation:pvIn .85s cubic-bezier(.22,1,.36,1) both}
+.c3 .cu{animation:cuIn .85s cubic-bezier(.22,1,.36,1) both}
+.c3 .nx{animation:nxIn .9s .1s cubic-bezier(.22,1,.36,1) both}
+@keyframes pvIn{from{transform:translateY(140%) scale(1.6);opacity:.9;filter:none;color:#fff}}
+@keyframes cuIn{from{transform:translateY(80%) scale(.5);opacity:.35;filter:blur(1.2px)}}
+@keyframes nxIn{from{transform:translateY(80%);opacity:0}}
+.c3 .cu .sw{--p:-20%;display:inline-block;color:transparent;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.3) calc(var(--p) + 20%));-webkit-background-clip:text;background-clip:text;
+  transition:--p .09s linear,transform .6s cubic-bezier(.22,1,.36,1),filter .5s}
+.c3 .cu .sw.on{transform:translateY(-.05em);filter:drop-shadow(0 0 .25em rgba(255,255,255,.45))}
+
 /* liquid */
 .liquid .chips{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.8vh 1.2vw;width:84vw}
 .liquid .chip{position:relative;border-radius:999px;padding:.1em .55em .16em;font-weight:800;color:#fff;line-height:1.1;opacity:0;transform:scale(.6);filter:blur(8px);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .15s,filter .2s,background .2s}
@@ -578,23 +601,26 @@ function lgFilter(r,c){const W=c.offsetWidth,H=c.offsetHeight,u=lgMap(W,H,Math.m
 <feComponentTransfer in="s"><feFuncR type="linear" slope="1.08" intercept=".02"/><feFuncG type="linear" slope="1.08" intercept=".02"/><feFuncB type="linear" slope="1.08" intercept=".02"/></feComponentTransfer></filter>`;
   c.classList.add('lgx')}
 const ph=dur=>`-${((performance.now()/1000)%dur).toFixed(2)}s`;
-S.glass={build(r,l){r.className='scene glass';
+S.glass={build(r,l,li){r.className='scene glass';
     const orbs=[[30,30,0,26],[16,38,.33,34],[22,22,.66,20]];
     const ob=orbs.map(([z,R,f,du])=>{const dl=`calc(${ph(du)} - ${(f*du).toFixed(2)}s)`;
       return `<div class="orb" style="animation-duration:${du}s;animation-delay:${dl}"><b style="width:${z}vmin;height:${z}vmin;left:${R}vw;top:${-z/2}vmin;margin-left:${-z/2}vmin;animation-duration:${du}s;animation-delay:${dl}"></b></div>`}).join('');
+    const sv=src==='spotify';
     r.innerHTML=`<div class="gbk"><div class="st" style="animation-delay:${ph(5)}"></div><div class="beam" style="animation-delay:${ph(18)}"></div>${ob}</div>
-<div class="card lg" style="animation-delay:${ph(14)}"><div class="wr"></div><div class="ln">${l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' ')}</div></div><svg class="lgsvg" width="0" height="0" style="position:absolute"></svg>`;
-    const c=r.querySelector('.card');r.querySelector('.wr').style.height=(innerHeight*.24)+'px';
-    this.ws=[...r.querySelectorAll('.ln .sw')];this.last=[];if(LGX)lgFilter(r,c)},
-  word(r,l,wi){const wr=r.querySelector('.wr'),c=r.querySelector('.card');
-    wr.querySelectorAll('.w:not(.out)').forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),480)});
-    this.ws.forEach((x,k)=>x.classList.toggle('on',k===wi));
-    if(wi<0)return;const w=document.createElement('div');w.className='w';
-    w.innerHTML=[...l.words[wi].w].map((ch,k)=>`<span class="ch" style="animation-delay:${k*30}ms">${esc(ch)}</span>`).join('');
-    wr.appendChild(w);fit(w,c.clientWidth-innerWidth*.1,innerHeight*.24,innerHeight*.21)},
+<div class="pill"><div class="cv"></div><div class="tt"><div class="t1"></div><div class="t2"></div><div class="pb"><i></i></div></div></div>
+<div class="card lg c3" style="animation-delay:${ph(14)}"><div class="pv">${esc(nearText(li,-1))||'&nbsp;'}</div><div class="cu">${l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' ')}</div><div class="nx">${esc(nearText(li,1))||'&nbsp;'}</div></div><svg class="lgsvg" width="0" height="0" style="position:absolute"></svg>`;
+    r.querySelector('.t1').textContent=sv&&sp.title?sp.title:'Lyric Visualizer';
+    r.querySelector('.t2').textContent=sv&&sp.artist?sp.artist:'Mode manual';
+    if(sv&&sp.art)r.querySelector('.cv').style.backgroundImage=cssUrl(sp.art);
+    const c=r.querySelector('.card'),cu=r.querySelector('.cu');
+    fit(cu,c.clientWidth-innerWidth*.1,c.clientHeight*.5,innerHeight*.085);
+    this.pb=r.querySelector('.pb i');this.ws=[...cu.querySelectorAll('.sw')];this.last=[];if(LGX)lgFilter(r,c)},
+  word(r,l,wi){this.ws.forEach((x,k)=>x.classList.toggle('on',k===wi))},
   tick(r,el,l,t){l.words.forEach((w,k)=>{const x=this.ws[k];if(!x)return;const nx=k+1<l.words.length?l.words[k+1].t:Math.min(l.end,w.t+1);
     const q=Math.max(0,Math.min(1,(t-w.t)/Math.min(1.1,Math.max(.12,nx-w.t))));const v=(-20+q*120).toFixed(1)+'%';
-    if(this.last[k]!==v){this.last[k]=v;x.style.setProperty('--p',v)}})}};
+    if(this.last[k]!==v){this.last[k]=v;x.style.setProperty('--p',v)}});
+    const tot=src==='spotify'?sp.dur:(lines.length?lines[lines.length-1].end+1:0);
+    if(this.pb&&tot)this.pb.style.width=Math.min(100,rawNow()/tot*100).toFixed(2)+'%'}};
 
 S.liquid={build(r,l){r.className='scene liquid';r.innerHTML=mbg()+`<div class="chips">${l.words.map(w=>`<span class="chip gl2">${esc(w.w)}</span>`).join('')}</div>`;
     fit(r.querySelector('.chips'),innerWidth*.84,innerHeight*.78,innerHeight*.12);this.cs=[...r.querySelectorAll('.chip')]},
@@ -796,7 +822,7 @@ async function poll(){
 function noTrack(msg){if(sp.id!==null||idleCap!==msg){sp.id=null;lines=[];idleCap=msg;$('#nowp').textContent='';curLine=-2}}
 async function loadTrack(it){
   const g=++sp.gen;const artist=(it.artists||[]).map(a=>a.name).join(', ');
-  sp.art=(it.album?.images||[])[0]?.url||'';
+  sp.art=(it.album?.images||[])[0]?.url||'';sp.title=it.name;sp.artist=artist;
   const label=`${it.name} — ${artist}`;$('#nowp').textContent='♪ '+label;
   lines=[];idleCap='Mencari lirik: '+it.name;curLine=-2;
   try{
