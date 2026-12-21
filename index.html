@@ -76,11 +76,31 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 @keyframes blink{50%{opacity:0}}
 
 /* karaoke */
-.karaoke{background:linear-gradient(160deg,#1b0f3b,#2a17ff 55%,#ff3d8b);flex-direction:column;gap:4vh;text-align:center}
-.karaoke .kprev,.karaoke .knext{font-weight:800;font-size:min(3.2vw,4.2vh);color:rgba(255,255,255,.35);width:86vw}
-.karaoke .kline{font-family:'Archivo Black',sans-serif;line-height:1.14;width:86vw}
-.karaoke .kw{--p:0%;display:inline-block;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.26) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .15s}
-.karaoke .kw.cur{transform:scale(1.07)}
+.karaoke{background:#1b0f3b;flex-direction:column;text-align:center}
+.scene.karaoke{animation:none}
+.karaoke .kbg{position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,#1b0f3b,#2a17ff 55%,#ff3d8b)}
+.karaoke .kbg i{position:absolute;width:80vmax;height:80vmax;border-radius:50%;will-change:transform;animation:kb ease-in-out infinite}
+.karaoke .kbg i:nth-child(1){left:-30vmax;top:-35vmax;background:radial-gradient(closest-side,rgba(255,61,139,.75),rgba(255,61,139,0));animation-duration:22s}
+.karaoke .kbg i:nth-child(2){right:-35vmax;top:-15vmax;background:radial-gradient(closest-side,rgba(0,200,255,.55),rgba(0,200,255,0));animation-duration:28s;animation-direction:reverse}
+.karaoke .kbg i:nth-child(3){left:5vw;bottom:-50vmax;background:radial-gradient(closest-side,rgba(255,207,61,.4),rgba(255,207,61,0));animation-duration:34s}
+@keyframes kb{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(14vw,9vh) scale(1.18)}66%{transform:translate(-9vw,14vh) scale(.9)}}
+.karaoke .kpulse{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.16),transparent 62%);opacity:0;pointer-events:none}
+.karaoke .kpulse.go{animation:kp .7s ease-out}
+@keyframes kp{from{opacity:1}to{opacity:0}}
+.karaoke .kwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:4vh}
+.karaoke .kprev,.karaoke .knext{font-weight:800;font-size:min(3.2vw,4.2vh);color:rgba(255,255,255,.35);width:86vw;min-height:1.2em}
+.karaoke .kprev{animation:pvIn .85s cubic-bezier(.22,1,.36,1) both;transform-origin:center}
+.karaoke .knext{animation:nxIn .9s .1s cubic-bezier(.22,1,.36,1) both}
+.karaoke .kline{position:relative;font-family:'Archivo Black',sans-serif;line-height:1.18;width:86vw;transform-origin:center;animation:cuIn .85s cubic-bezier(.22,1,.36,1) both}
+.karaoke .kw{--p:0%;display:inline-block;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.26) calc(var(--p) + 8%));-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.karaoke .kw.cur{animation:kpop .55s cubic-bezier(.2,1.7,.4,1) forwards}
+@keyframes kpop{0%{transform:none}35%{transform:translateY(-.1em) scale(1.16)}100%{transform:translateY(-.04em) scale(1.07)}}
+.karaoke .kball{position:absolute;left:0;top:0;width:.24em;height:.24em;margin:-.12em 0 0 -.12em;border-radius:50%;background:#fff;
+  box-shadow:0 0 .25em #fff,0 0 .7em #ff7ac4,0 0 1.2em rgba(255,61,139,.6);will-change:transform;pointer-events:none;z-index:2}
+.karaoke .kspark{position:absolute;width:.1em;height:.1em;margin:-.05em 0 0 -.05em;border-radius:50%;background:#fff;box-shadow:0 0 .3em #fff,0 0 .6em #ff7ac4;pointer-events:none;animation:ksp .75s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes ksp{from{transform:translate(0,0) scale(1.2);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.karaoke .dots3 i{display:inline-block;width:.3em;height:.3em;border-radius:50%;background:#fff;margin:0 .14em;opacity:.35;animation:dp 1.5s ease-in-out infinite}
+.karaoke .dots3 i:nth-child(2){animation-delay:.2s}.karaoke .dots3 i:nth-child(3){animation-delay:.4s}
 
 /* scroll + vinyl backdrop */
 .scroll .art,.vinyl .art{position:absolute;inset:-15%;background-size:cover;background-position:center;filter:blur(60px) saturate(1.6) brightness(.5)}
@@ -586,13 +606,36 @@ function typed(l,t,cum,total){const wi=wordAt(l,t);if(wi<0)return 0;
 function nearText(li,dir){for(let k=li+dir;k>=0&&k<lines.length;k+=dir)if(lines[k].text)return lines[k].text;return''}
 const cssUrl=u=>`url(${JSON.stringify(u)})`;
 
-S.karaoke={build(r,l,li){r.className='scene karaoke';
-    r.innerHTML=`<div class="kprev">${esc(nearText(li,-1))}</div><div class="kline">${l.words.map(w=>`<span class="kw">${esc(w.w)}</span>`).join(' ')}</div><div class="knext">${esc(nearText(li,1))}</div>`;
-    fit(r.querySelector('.kline'),innerWidth*.86,innerHeight*.42,innerHeight*.13);this.ws=[...r.querySelectorAll('.kw')];this.last=[]},
-  word(r,l,wi){this.ws.forEach((s,k)=>s.classList.toggle('cur',k===wi))},
-  tick(r,el,l,t){l.words.forEach((w,k)=>{const nx=k+1<l.words.length?l.words[k+1].t:Math.min(l.end,w.t+1.2);
-    const p=Math.max(0,Math.min(1,(t-w.t)/Math.min(1.2,Math.max(.12,nx-w.t))));const v=(p*100).toFixed(1)+'%';
-    if(this.last[k]!==v){this.last[k]=v;this.ws[k].style.setProperty('--p',v)}})}};
+S.karaoke={persistent:true,
+  // background and layout stay alive for the whole song; only the three lines are swapped
+  build(r,ls){r.className='scene karaoke';this.lines=ls;this.cur=-9;
+    r.innerHTML=`<div class="kbg">${[22,28,34].map(d=>`<i style="animation-delay:${ph(d)}"></i>`).join('')}</div><div class="kpulse"></div><div class="kwrap"></div>`;
+    this.wrap=r.querySelector('.kwrap');this.pulse=r.querySelector('.kpulse')},
+  line(r,li){if(li===this.cur)return;this.cur=li;const l=li>=0?this.lines[li]:null;
+    this.wrap.innerHTML=`<div class="kprev">${esc(nearText(Math.max(li,0),-1))||'&nbsp;'}</div><div class="kline">${l&&l.text?l.words.map(w=>`<span class="kw">${esc(w.w)}</span>`).join(' ')+'<i class="kball"></i>':'<span class="dots3"><i></i><i></i><i></i></span>'}</div><div class="knext">${esc(nearText(li,1))||'&nbsp;'}</div>`;
+    const kl=this.wrap.querySelector('.kline');fit(kl,innerWidth*.86,innerHeight*.42,innerHeight*.13);
+    this.kl=kl;this.ws=[...kl.querySelectorAll('.kw')];this.ball=kl.querySelector('.kball');this.last=[];
+    // word anchor points (centre-top of each word, relative to the line box) for the bouncing ball
+    this.pts=this.ws.map(w=>[w.offsetLeft+w.offsetWidth/2,w.offsetTop]);this.fs=parseFloat(kl.style.fontSize)||60},
+  word(r,l,wi){this.ws.forEach((s,k)=>s.classList.toggle('cur',k===wi));if(wi<0||!this.ws[wi])return;
+    this.pulse.classList.remove('go');void this.pulse.offsetWidth;this.pulse.classList.add('go');
+    const [x,y]=this.pts[wi],n=MOBILE?5:8;
+    for(let k=0;k<n;k++){const a=-Math.PI*(.1+.8*k/(n-1)),d=this.fs*(.5+Math.random()*.5),e=document.createElement('i');e.className='kspark';
+      e.style.left=x+'px';e.style.top=(y+this.fs*.1)+'px';e.style.setProperty('--dx',(Math.cos(a)*d).toFixed(1)+'px');e.style.setProperty('--dy',(Math.sin(a)*d).toFixed(1)+'px');
+      this.kl.appendChild(e);setTimeout(()=>e.remove(),800)}},
+  tick(r,el,l,t){if(!this.ws)return;
+    l.words.forEach((w,k)=>{const x=this.ws[k];if(!x)return;const nx=k+1<l.words.length?l.words[k+1].t:Math.min(l.end,w.t+1.2);
+      const p=Math.max(0,Math.min(1,(t-w.t)/Math.min(1.2,Math.max(.12,nx-w.t))));const v=(p*108-8).toFixed(1)+'%';
+      if(this.last[k]!==v){this.last[k]=v;x.style.setProperty('--p',v)}});
+    // bouncing ball: lands on each word exactly when it starts
+    if(!this.ball||!this.pts.length)return;const P=this.pts,W=l.words,fs=this.fs,lift=fs*.18;
+    let bx,by;
+    if(t<W[0].t){const u=Math.max(0,1-(W[0].t-t)/.6);bx=P[0][0]-fs*1.2*(1-u);by=P[0][1]-lift-fs*.55*4*u*(1-u)}
+    else{let k=0;while(k+1<W.length&&t>=W[k+1].t)k++;
+      if(k+1<W.length){const u=(t-W[k].t)/Math.max(.05,W[k+1].t-W[k].t),h=fs*(.35+Math.min(.5,Math.abs(P[k+1][0]-P[k][0])/fs*.12));
+        bx=P[k][0]+(P[k+1][0]-P[k][0])*u;by=P[k][1]+(P[k+1][1]-P[k][1])*u-lift-h*4*u*(1-u)}
+      else{const u=Math.min(1,(t-W[k].t)/.5);bx=P[k][0];by=P[k][1]-lift-fs*.25*Math.sin(u*Math.PI)}}
+    this.ball.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`}};
 
 S.scroll={persistent:true,
   build(r,ls){r.className='scene scroll';this.lines=ls;this.cur=-9;this.last=[];const art=src==='spotify'&&sp.art;
@@ -888,7 +931,7 @@ addEventListener('keydown',e=>{
   else if(mode!=='tap'&&e.key==='ArrowLeft')seek(rawNow()-5);
   showBar();
 });
-addEventListener('resize',()=>{curLine=-2;if(S.scroll)S.scroll.cur=-9});
+addEventListener('resize',()=>{curLine=-2;['scroll','karaoke','glass'].forEach(k=>{if(S[k])S[k].cur=-9})});
 $('#dsel').onchange=e=>applyDesign(e.target.value,true);
 $('#dsel2').onchange=e=>{applyDesign(e.target.value);e.target.blur()};
 $('#bSm').onclick=()=>nudge(-.1);
