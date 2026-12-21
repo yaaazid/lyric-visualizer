@@ -347,11 +347,27 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
   transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
 #bar.hide{opacity:0;pointer-events:none;transform:translate(-50%,14px);visibility:hidden;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
 /* Apple-style liquid glass: specular rim + top sheen (refraction is added by script on desktop Chromium) */
-#bar::before,#dpop::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(120% 140% at 20% -40%,rgba(255,255,255,.22),transparent 55%),radial-gradient(90% 120% at 100% 140%,rgba(255,255,255,.08),transparent 60%)}
+#bar::before,#dpop::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;transition:background-position .3s;
+  background:radial-gradient(60% 150% at var(--lx,22%) -55%,rgba(255,255,255,.32),transparent 60%),radial-gradient(70% 120% at calc(100% - var(--lx,22%)) 150%,rgba(255,255,255,.12),transparent 60%)}
 #bar::after,#dpop::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.35));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* "Real light": thin rainbow dispersion along the lower rim + brighter upper rim */
+#bar>.lgrain,#dpop>.lgrain{position:absolute;z-index:2;left:6%;right:6%;bottom:0;height:2px;border-radius:2px;pointer-events:none;opacity:.8;mix-blend-mode:screen;filter:blur(.5px);
+  background:linear-gradient(90deg,transparent,rgba(255,70,110,.9) 14%,rgba(255,190,60,.9) 32%,rgba(120,255,130,.85) 50%,rgba(60,190,255,.9) 68%,rgba(170,100,255,.9) 86%,transparent)}
+#dpop>.lgrain{left:8%;right:8%}
+#dpop.lgx-on.lgx-on{background:linear-gradient(180deg,rgba(40,40,48,.58),rgba(18,18,24,.7))}
+#bar.lgx-on,#dpop.lgx-on{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(20,20,26,.16) 40%,rgba(20,20,26,.26))}
+#bar .mp-t,#bar .mp-a,#bar .mp-prog span,#bar .mp-des,#bar .mp-sync,#dpop .dp-head{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+/* adaptive tint: on bright backdrops the glass turns light with dark content (like iOS) */
+#bar.light{color:#14151a}
+#bar.light.lgx-on,#bar.light{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.28))}
+#bar.light button,#bar.light .ib{color:#14151a}
+#bar.light .mp-a,#bar.light .mp-prog{color:rgba(0,0,0,.55)}
+#bar.light .mp-t,#bar.light .mp-a,#bar.light .mp-prog span,#bar.light .mp-des,#bar.light .mp-sync{text-shadow:none}
+#bar.light .mp-track{background:rgba(0,0,0,.14)}#bar.light .mp-track i{background:#14151a}
+#bar.light .mp-des,#bar.light .mp-sync{background:rgba(0,0,0,.07)}#bar.light .mp-sync span{color:rgba(0,0,0,.7)}
+#bar.light .ib:hover,#bar.light .mp-des:hover,#bar.light .mp-sync button:hover{background:rgba(0,0,0,.08)}
 #bar>*{position:relative;z-index:1}
 #dpop{position:fixed;z-index:25;width:min(560px,calc(100vw - 16px));padding:14px;border-radius:24px;color:#fff;
   background:rgba(28,28,34,.55);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
@@ -537,6 +553,7 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 <div id="nowp"></div>
 
 <div id="dpop" class="hide" role="dialog" aria-label="Pilih desain">
+  <i class="lgrain" aria-hidden="true"></i>
   <div class="dp-head"><b>Desain</b><span>Tekan D buat ganti cepat</span></div>
   <div class="dp-grid"></div>
   <div class="dp-tools">
@@ -546,6 +563,7 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
   </div>
 </div>
 <div id="bar" class="hide">
+  <i class="lgrain" aria-hidden="true"></i>
   <div class="mp-art" id="mpArt"></div>
   <select id="dsel2" class="vh" tabindex="-1" aria-label="Desain"><option value="mix">Mix (5 gaya bergantian)</option><option value="karaoke">Karaoke</option><option value="scroll">Scroll</option><option value="stack">Stack</option><option value="terminal">Terminal</option><option value="vinyl">Vinyl</option><option value="chrome">Chrome</option><option value="glass">Glass</option><option value="liquid">Liquid</option><option value="holo">Holo</option><option value="y2k">Y2K Chrome</option></select>
   <div class="mp-info"><div class="mp-t" id="mpT">Lyric Visualizer</div><div class="mp-a" id="mpA">Mode manual</div></div>
@@ -1047,6 +1065,7 @@ bgv.addEventListener('error',()=>{vidOK=false;bgCur=null;bgv.classList.remove('o
 function applyBg(r){
   const name=Object.keys(S).find(k=>S[k]===scene);let key=BGMAP[name]||null;
   if((name==='scroll'||name==='vinyl')&&src==='spotify'&&sp.art)key=null;   // album-art backdrops stay live (different per song)
+  $('#bar').classList.toggle('light',['y2k','letters','book'].includes(name));
   if(!vidOK)key=null;
   if(key&&key!=='overlay'&&r)r.classList.add('vb');
   const o=innerWidth<innerHeight?'p':'l',id=key?key+'-'+o:null;
@@ -1140,7 +1159,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('#bEdit').onclick=()=>{if(src!=='spotify')pause();$('#setup').classList.remove('hidden')};
 stage.onclick=()=>{if(mode==='tap')tap()};
 
-let hideT;function showBar(){$('#bar').classList.remove('hide');miniPlayer();liquidGlass($('#bar'),'lgb',20,40);document.body.style.cursor='';clearTimeout(hideT);hideT=setTimeout(()=>{if((playing||src==='spotify')&&!popOpen){$('#bar').classList.add('hide');document.body.style.cursor='none'}},2500)}
+let hideT;function showBar(){$('#bar').classList.remove('hide');miniPlayer();liquidGlass($('#bar'),'lgb',20,56);document.body.style.cursor='';clearTimeout(hideT);hideT=setTimeout(()=>{if((playing||src==='spotify')&&!popOpen){$('#bar').classList.add('hide');document.body.style.cursor='none'}},2500)}
 addEventListener('mousemove',showBar);addEventListener('touchstart',showBar);
 addEventListener('keydown',e=>{
   if(!$('#setup').classList.contains('hidden'))return;
@@ -1281,23 +1300,40 @@ if(location.protocol==='file:')$('#fileWarn').style.display='';
 })();
 
 /* ---------- liquid glass for UI chrome (bar + design menu) ---------- */
-function liquidGlass(el,id,R,scale){
+// displacement map of one glass lens: curved edge bends light strongly, carved centre magnifies gently
+const LENSC={};
+function lensMap(W,H,R){const key=W+'x'+H+'x'+Math.round(R);if(LENSC[key])return LENSC[key];
+  const sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc),r=R*sc,band=Math.min(w,h)*.42,hx=w/2-r,hy=h/2-r;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),im=g.createImageData(w,h),d=im.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const px=x+.5-w/2,py=y+.5-h/2,qx=Math.abs(px)-hx,qy=Math.abs(py)-hy;let dist,nx,ny;
+    if(qx>0&&qy>0){const L=Math.hypot(qx,qy)||1;dist=r-L;nx=qx/L*Math.sign(px);ny=qy/L*Math.sign(py)}
+    else if(qx>qy){dist=r-qx;nx=Math.sign(px);ny=0}else{dist=r-qy;nx=0;ny=Math.sign(py)}
+    let m=0;if(dist>=0&&dist<band){const t=1-dist/band;m=t*t}
+    // edge: sample further inside (bent rim); centre: sample toward the middle (slight magnification)
+    let vx=-nx*m*.95-(px/(w/2))*.10,vy=-ny*m*.95-(py/(h/2))*.18;
+    vx=Math.max(-1,Math.min(1,vx));vy=Math.max(-1,Math.min(1,vy));
+    const i=(y*w+x)*4;d[i]=128+vx*127;d[i+1]=128+vy*127;d[i+2]=128;d[i+3]=255}
+  g.putImageData(im,0,0);return LENSC[key]=cv.toDataURL()}
+function liquidGlass(el,id,R,scale,blur=1.6){
   if(!LGX||!el)return;const W=el.offsetWidth,H=el.offsetHeight;if(!W||!H)return;
   const key=W+'x'+H;if(el.dataset.lgk===key)return;el.dataset.lgk=key;
   let defs=document.getElementById('lgdefs');
   if(!defs){defs=document.createElementNS('http://www.w3.org/2000/svg','svg');defs.id='lgdefs';defs.setAttribute('width','0');defs.setAttribute('height','0');defs.style.position='absolute';document.body.appendChild(defs)}
-  const u=lgMap(W,H,Math.min(R,H/2)),dm=(sc,res)=>`<feDisplacementMap in="b" in2="m" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="${res}"/>`;
+  const u=lensMap(W,H,Math.min(R,H/2)),dm=(sc,res)=>`<feDisplacementMap in="b" in2="m" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="${res}"/>`;
   const old=defs.querySelector('#'+id);if(old)old.remove();
   defs.insertAdjacentHTML('beforeend',`<filter id="${id}" x="0" y="0" width="${W}" height="${H}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feImage href="${u}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="m"/>
-<feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>${dm(scale,'dr')}${dm(scale*.95,'dg')}${dm(scale*.9,'db')}
+<feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="b"/>${dm(scale,'dr')}${dm(scale*.9,'dg')}${dm(scale*.8,'db')}
 <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/>
 <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/>
 <feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/>
 <feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cb" mode="screen" result="c"/>
-<feColorMatrix in="c" type="saturate" values="1.7"/></filter>`);
-  el.style.webkitBackdropFilter=el.style.backdropFilter=`url(#${id})`;
+<feColorMatrix in="c" type="saturate" values="1.45" result="s"/><feComponentTransfer in="s"><feFuncR type="linear" slope="1.06" intercept=".015"/><feFuncG type="linear" slope="1.06" intercept=".015"/><feFuncB type="linear" slope="1.06" intercept=".015"/></feComponentTransfer></filter>`);
+  el.style.webkitBackdropFilter=el.style.backdropFilter=`url(#${id})`;el.classList.add('lgx-on');
 }
+let lxRaf=0;addEventListener('pointermove',e=>{if(MOBILE||lxRaf)return;lxRaf=requestAnimationFrame(()=>{lxRaf=0;
+  [$('#bar'),dpop].forEach(el=>{if(!el||el.classList.contains('hide'))return;const b=el.getBoundingClientRect();el.style.setProperty('--lx',Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100)).toFixed(1)+'%')})})});
 /* ---------- design menu (popover) ---------- */
 const DORDER=['mix','karaoke','scroll','glass','vinyl','chrome','liquid','holo','y2k','stack','terminal'];
 const dpop=$('#dpop');let popOpen=false;
@@ -1310,7 +1346,7 @@ function openPop(){
   const left=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2));
   dpop.style.left=left+'px';dpop.style.bottom=(innerHeight-bar.top+10)+'px';dpop.style.setProperty('--ox',(b.left+b.width/2-left)+'px');
   $('#bDes').classList.add('on');$('#bDes').setAttribute('aria-expanded','true');
-  liquidGlass(dpop,'lgp',24,46);clearTimeout(hideT);
+  liquidGlass(dpop,'lgp',24,60,12);clearTimeout(hideT);
 }
 function closePop(){if(!popOpen)return;popOpen=false;dpop.classList.add('hide');$('#bDes').classList.remove('on');$('#bDes').setAttribute('aria-expanded','false');showBar()}
 $('#bDes').onclick=e=>{e.stopPropagation();popOpen?closePop():openPop()};
