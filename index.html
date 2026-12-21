@@ -350,8 +350,18 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 #bar::before,#dpop::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;transition:background-position .3s;
   background:radial-gradient(60% 150% at var(--lx,22%) -55%,rgba(255,255,255,.32),transparent 60%),radial-gradient(70% 120% at calc(100% - var(--lx,22%)) 150%,rgba(255,255,255,.12),transparent 60%)}
 #bar::after,#dpop::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
-  background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.35));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  background:conic-gradient(from var(--ang),rgba(255,255,255,.95) 0deg,rgba(255,255,255,.35) 40deg,rgba(255,255,255,.06) 110deg,rgba(255,255,255,.04) 150deg,rgba(255,255,255,.6) 185deg,rgba(255,255,255,.12) 225deg,rgba(255,255,255,.04) 300deg,rgba(255,255,255,.95) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rimspin 10s linear infinite}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:-40deg}
+@keyframes rimspin{from{--ang:-40deg}to{--ang:320deg}}
+/* liquid drop -> pill entrance, jelly settle */
+@keyframes barIn{0%{opacity:0;transform:translate(-50%,16px) scale(.34,.62)}45%{opacity:1;transform:translate(-50%,-2px) scale(1.04,.93)}68%{transform:translate(-50%,0) scale(.985,1.025)}84%{transform:translate(-50%,0) scale(1.006,.995)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes barKids{from{opacity:0;transform:translateY(5px) scale(.96)}}
+#bar.in{animation:barIn .78s cubic-bezier(.3,1.2,.4,1) both}
+#bar.in>*:not(.lgrain){animation:barKids .45s .16s cubic-bezier(.22,1,.36,1) both}
+@keyframes popIn{0%{opacity:0;transform:translateY(14px) scale(.5,.32)}50%{opacity:1;transform:translateY(-2px) scale(1.03,.96)}72%{transform:scale(.99,1.015)}100%{opacity:1;transform:none}}
+#dpop.in{animation:popIn .62s cubic-bezier(.3,1.2,.4,1) both}
+#dpop.in .dp-c{animation:barKids .4s cubic-bezier(.22,1,.36,1) both}
 /* "Real light": thin rainbow dispersion along the lower rim + brighter upper rim */
 #bar>.lgrain,#dpop>.lgrain{position:absolute;z-index:2;left:0;right:0;top:30%;bottom:0;pointer-events:none;border-radius:0 0 20px 20px;
   -webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);filter:blur(2.2px);opacity:.95;mix-blend-mode:screen}
@@ -1165,7 +1175,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('#bEdit').onclick=()=>{if(src!=='spotify')pause();$('#setup').classList.remove('hidden')};
 stage.onclick=()=>{if(mode==='tap')tap()};
 
-let hideT;function showBar(){$('#bar').classList.remove('hide');miniPlayer();liquidGlass($('#bar'),'lgb',20,56);document.body.style.cursor='';clearTimeout(hideT);hideT=setTimeout(()=>{if((playing||src==='spotify')&&!popOpen){$('#bar').classList.add('hide');document.body.style.cursor='none'}},2500)}
+let hideT;function showBar(){const bar=$('#bar');if(bar.classList.contains('hide')){bar.classList.remove('hide','in');void bar.offsetWidth;bar.classList.add('in')}miniPlayer();liquidGlass($('#bar'),'lgb',20,56);document.body.style.cursor='';clearTimeout(hideT);hideT=setTimeout(()=>{if((playing||src==='spotify')&&!popOpen){$('#bar').classList.remove('in');$('#bar').classList.add('hide');document.body.style.cursor='none'}},2500)}
 addEventListener('mousemove',showBar);addEventListener('touchstart',showBar);
 addEventListener('keydown',e=>{
   if(!$('#setup').classList.contains('hidden'))return;
@@ -1348,13 +1358,15 @@ dpop.querySelectorAll('.dp-c').forEach(c=>c.onclick=()=>{applyDesign(c.dataset.d
 function markPop(){dpop.querySelectorAll('.dp-c').forEach(c=>c.classList.toggle('sel',c.dataset.d===design))}
 function openPop(){
   markPop();popOpen=true;const b=$('#bDes').getBoundingClientRect(),bar=$('#bar').getBoundingClientRect();
-  dpop.classList.remove('hide');const w=dpop.offsetWidth;
+  dpop.classList.remove('hide','in');const w=dpop.offsetWidth;
   const left=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2));
   dpop.style.left=left+'px';dpop.style.bottom=(innerHeight-bar.top+10)+'px';dpop.style.setProperty('--ox',(b.left+b.width/2-left)+'px');
   $('#bDes').classList.add('on');$('#bDes').setAttribute('aria-expanded','true');
+  void dpop.offsetWidth;dpop.classList.add('in');
+  dpop.querySelectorAll('.dp-c').forEach((c,k)=>c.style.animationDelay=(120+k*22)+'ms');
   liquidGlass(dpop,'lgp',24,60,12);clearTimeout(hideT);
 }
-function closePop(){if(!popOpen)return;popOpen=false;dpop.classList.add('hide');$('#bDes').classList.remove('on');$('#bDes').setAttribute('aria-expanded','false');showBar()}
+function closePop(){if(!popOpen)return;popOpen=false;dpop.classList.remove('in');dpop.classList.add('hide');$('#bDes').classList.remove('on');$('#bDes').setAttribute('aria-expanded','false');showBar()}
 $('#bDes').onclick=e=>{e.stopPropagation();popOpen?closePop():openPop()};
 addEventListener('pointerdown',e=>{if(popOpen&&!dpop.contains(e.target)&&!$('#bDes').contains(e.target))closePop()},true);
 addEventListener('keydown',e=>{if(popOpen&&e.key==='Escape'){e.stopPropagation();closePop()}},true);
