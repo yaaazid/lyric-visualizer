@@ -230,6 +230,14 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
   transition:--p .09s linear,transform .6s cubic-bezier(.22,1,.36,1),filter .5s}
 .c3 .cu .sw.on{transform:translateY(-.05em);filter:drop-shadow(0 0 .25em rgba(255,255,255,.45))}
 
+/* liquid ripple */
+.scene.liquid.rp{animation:none}
+.liquid.rp .chips{gap:2.2vh 1.4vw}
+.liquid.rp .chip{opacity:1;filter:none;transform:none;transition:background .25s,box-shadow .25s,color .25s;will-change:transform}
+.liquid.rp .chip.dim{color:rgba(255,255,255,.35)}
+.liquid.rp .rings{position:absolute;inset:0;pointer-events:none}
+.liquid.rp .rings i{position:absolute;border-radius:50%;border:2px solid #fff;display:none}
+
 /* liquid */
 .liquid .chips{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.8vh 1.2vw;width:84vw}
 .liquid .chip{position:relative;border-radius:999px;padding:.1em .55em .16em;font-weight:800;color:#fff;line-height:1.1;opacity:0;transform:scale(.6);filter:blur(8px);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .15s,filter .2s,background .2s}
@@ -622,9 +630,26 @@ S.glass={build(r,l,li){r.className='scene glass';
     const tot=src==='spotify'?sp.dur:(lines.length?lines[lines.length-1].end+1:0);
     if(this.pb&&tot)this.pb.style.width=Math.min(100,rawNow()/tot*100).toFixed(2)+'%'}};
 
-S.liquid={build(r,l){r.className='scene liquid';r.innerHTML=mbg()+`<div class="chips">${l.words.map(w=>`<span class="chip gl2">${esc(w.w)}</span>`).join('')}</div>`;
-    fit(r.querySelector('.chips'),innerWidth*.84,innerHeight*.78,innerHeight*.12);this.cs=[...r.querySelectorAll('.chip')]},
-  word(r,l,wi){this.cs.forEach((c,k)=>{c.classList.toggle('in',k<=wi);c.classList.toggle('cur',k===wi)})}};
+S.liquid={build(r,l){r.className='scene liquid rp';
+    const orbs=[[30,30,0,26],[16,38,.33,34],[22,22,.66,20]];
+    const ob=orbs.map(([z,R,f,du])=>{const dl=`calc(${ph(du)} - ${(f*du).toFixed(2)}s)`;
+      return `<div class="orb" style="animation-duration:${du}s;animation-delay:${dl}"><b style="width:${z}vmin;height:${z}vmin;left:${R}vw;top:${-z/2}vmin;margin-left:${-z/2}vmin;animation-duration:${du}s;animation-delay:${dl}"></b></div>`}).join('');
+    r.innerHTML=`<div class="gbk"><div class="st" style="animation-delay:${ph(5)}"></div>${ob}</div><div class="rings">${'<i></i>'.repeat(24)}</div><div class="chips">${l.words.map(w=>`<span class="chip gl2 dim">${esc(w.w)}</span>`).join('')}</div>`;
+    fit(r.querySelector('.chips'),innerWidth*.84,innerHeight*.78,innerHeight*.1);
+    this.cs=[...r.querySelectorAll('.chip')];this.home=this.cs.map(c=>{const b=c.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]});
+    this.pool=[...r.querySelectorAll('.rings i')];this.rings=[];this.fired={};this.l=l;
+    r.addEventListener('pointerdown',e=>{this.rings.push([now(),e.clientX,e.clientY,.8])})},
+  word(r,l,wi){this.cs.forEach((c,k)=>{c.classList.toggle('cur',k===wi);c.classList.toggle('dim',k>wi)})},
+  tick(r,el,l,t){const V=620*innerHeight/720,LIFE=2;
+    l.words.forEach((w,k)=>{if(t>=w.t&&t-w.t<LIFE&&!this.fired[k]){this.fired[k]=1;this.rings.push([w.t,...this.home[k],1])}if(t<w.t)this.fired[k]=0});
+    this.rings=this.rings.filter(g=>t-g[0]>=-.05&&t-g[0]<LIFE).slice(-12);
+    let n=0;this.rings.forEach(([t0,x,y,s])=>{const a=Math.max(0,t-t0),R=a*V;[0,.12].forEach(o=>{const q=this.pool[n++];if(!q)return;const RR=Math.max(0,R-o*V);
+      q.style.display='block';q.style.left=(x-RR)+'px';q.style.top=(y-RR)+'px';q.style.width=q.style.height=RR*2+'px';q.style.opacity=Math.max(0,(1-a/LIFE)*s*(o?.25:.45))})});
+    for(;n<this.pool.length;n++)this.pool[n].style.display='none';
+    this.cs.forEach((c,k)=>{let bump=0;const [hx,hy]=this.home[k];
+      this.rings.forEach(([t0,x,y,s])=>{const a=t-t0;if(a<0)return;const d=Math.hypot(hx-x,hy-y);bump+=Math.exp(-Math.pow((d-a*V)/50,2))*16*s*(1-a/LIFE)});
+      const w=l.words[k],dt=t-w.t;let sx=1,sy=1;if(dt>=0&&dt<1.5){const j=Math.exp(-dt*5)*Math.sin(dt*20)*.26;sx=1+j;sy=1-j}
+      c.style.transform=`translateY(${(-bump).toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`})}};
 
 S.holo={build(r,l){r.className='scene holo';r.innerHTML=`<div class="tilt"><div class="wr"><div class="w hg"></div></div></div><div class="ln">${wl(l)}</div>`},
   word(r,l,wi){bigWord(r,l,wi,innerWidth*.84,innerHeight*.3,innerHeight*.24,'pop');hl(r,'.ln',wi)},
