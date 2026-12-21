@@ -85,12 +85,20 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .scroll .art.none,.vinyl .art.none{background:radial-gradient(circle at 20% 20%,#ff3d8b,transparent 50%),radial-gradient(circle at 80% 70%,#2a17ff,transparent 55%),#0b0b12;filter:blur(30px)}
 
 /* scroll */
+@property --p{syntax:'<percentage>';inherits:false;initial-value:-20%}
 .scroll{background:#0b0b12;align-items:flex-start;justify-content:flex-start}
-.scroll .list{position:relative;width:100%;padding:0 10vw;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.scroll .sl{font-weight:800;font-size:min(5.2vw,7vh);line-height:1.16;margin:3vh 0;color:rgba(255,255,255,.28);filter:blur(1.4px);transform-origin:left center;transition:color .3s,transform .4s,filter .4s}
-.scroll .sl.act{color:rgba(255,255,255,.5);filter:none;transform:scale(1.04)}
-.scroll .sl.act span{transition:color .12s}
-.scroll .sl.act span.on{color:#fff;text-shadow:0 0 24px rgba(255,255,255,.35)}
+.scroll .art{animation:artd 40s ease-in-out infinite alternate}
+@keyframes artd{to{transform:scale(1.18) rotate(10deg)}}
+.scroll .list{position:relative;width:100%;padding:0 10vw}
+.scroll .sl{font-weight:800;font-size:min(4.4vw,6.4vh);line-height:1.18;letter-spacing:-.01em;padding:2.2vh 0;transform-origin:left center;will-change:transform,filter,opacity;
+  transition:transform .95s cubic-bezier(.22,1,.36,1),filter .7s ease,opacity .7s ease}
+.scroll .sw{--p:-20%;display:inline-block;color:transparent;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.3) calc(var(--p) + 20%));-webkit-background-clip:text;background-clip:text;
+  transition:--p .09s linear,transform .8s cubic-bezier(.22,1,.36,1),filter .6s ease}
+.scroll .sl.act .sw.on{transform:translateY(-.045em);filter:drop-shadow(0 0 .22em rgba(255,255,255,.32))}
+.scroll .dots3 i{display:inline-block;width:.3em;height:.3em;border-radius:50%;background:#fff;margin-right:.28em;opacity:.35}
+.scroll .sl.act .dots3 i{animation:dp 1.5s ease-in-out infinite}
+.scroll .sl.act .dots3 i:nth-child(2){animation-delay:.2s}.scroll .sl.act .dots3 i:nth-child(3){animation-delay:.4s}
+@keyframes dp{50%{opacity:1;transform:scale(1.35)}}
 
 /* stack */
 .stack{flex-direction:column;align-items:stretch;padding:0 8vw}
@@ -451,13 +459,27 @@ S.karaoke={build(r,l,li){r.className='scene karaoke';
     if(this.last[k]!==v){this.last[k]=v;this.ws[k].style.setProperty('--p',v)}})}};
 
 S.scroll={persistent:true,
-  build(r,ls){r.className='scene scroll';this.lines=ls;this.cur=-9;const art=src==='spotify'&&sp.art;
-    r.innerHTML=`<div class="art${art?'':' none'}"></div><div class="list">${ls.map(l=>`<div class="sl">${l.text?l.words.map(w=>`<span>${esc(w.w)}</span>`).join(' '):'♪ ♪ ♪'}</div>`).join('')}</div>`;
-    if(art)r.querySelector('.art').style.backgroundImage=cssUrl(art);this.rows=[...r.querySelectorAll('.sl')]},
-  line(r,li){if(li===this.cur)return;this.cur=li;
-    this.rows.forEach((x,k)=>x.classList.toggle('act',k===li));
-    const el=this.rows[Math.max(0,li)];if(el)r.querySelector('.list').style.transform=`translateY(${innerHeight*.42-el.offsetTop-el.offsetHeight/2}px)`},
-  word(r,l,wi){const row=this.rows[this.cur];if(row)row.querySelectorAll('span').forEach((s,k)=>s.classList.toggle('on',k<=wi))}};
+  build(r,ls){r.className='scene scroll';this.lines=ls;this.cur=-9;this.last=[];const art=src==='spotify'&&sp.art;
+    r.innerHTML=`<div class="art${art?'':' none'}"></div><div class="list">${ls.map(l=>`<div class="sl">${l.text?l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' '):'<span class="dots3"><i></i><i></i><i></i></span>'}</div>`).join('')}</div>`;
+    if(art)r.querySelector('.art').style.backgroundImage=cssUrl(art);
+    this.rows=[...r.querySelectorAll('.sl')];this.sws=this.rows.map(x=>[...x.querySelectorAll('.sw')])},
+  line(r,li){if(li===this.cur)return;this.cur=li;this.last=[];
+    const el=this.rows[Math.max(0,li)];if(!el)return;
+    const off=innerHeight*.36-el.offsetTop-el.offsetHeight/2;
+    this.rows.forEach((x,k)=>{const d=k-li,ad=Math.abs(d),on=k===li;
+      x.classList.toggle('act',on);
+      x.style.transitionDelay=(d>=-1?Math.min(8,d+1)*60:0)+'ms';
+      x.style.transform=`translateY(${off}px) scale(${on?1:.965})`;
+      x.style.filter=on?'none':`blur(${Math.min(5,.5+ad*1.1).toFixed(1)}px)`;
+      x.style.opacity=on?1:Math.max(.16,.62-ad*.1);
+      if(k>li)this.sws[k].forEach(s=>s.style.setProperty('--p','-20%'));
+      if(!on)this.sws[k].forEach(s=>s.classList.remove('on'));
+    })},
+  word(r,l,wi){const ws=this.sws[this.cur];if(ws)ws.forEach((s,k)=>s.classList.toggle('on',k<=wi))},
+  tick(r,el,l,t){const ws=this.sws[this.cur];if(!ws||!ws.length)return;
+    l.words.forEach((w,k)=>{if(!ws[k])return;const nx=k+1<l.words.length?l.words[k+1].t:Math.min(l.end,w.t+1);
+      const q=Math.max(0,Math.min(1,(t-w.t)/Math.min(1.1,Math.max(.12,nx-w.t))));const v=(-20+q*120).toFixed(1)+'%';
+      if(this.last[k]!==v){this.last[k]=v;ws[k].style.setProperty('--p',v)}})}};
 
 S.stack={build(r,l){const P=[{bg:'#ff4d2e',fg:'#fff',a:'#141414'},{bg:'#141414',fg:'#f2efe6',a:'#ff4d2e'},{bg:'#f2efe6',fg:'#141414',a:'#ff4d2e'},{bg:'#2a17ff',fg:'#fff',a:'#e4ff1a'}][l.seed%4];
     r.className='scene stack';r.style.background=P.bg;this.P=P;
