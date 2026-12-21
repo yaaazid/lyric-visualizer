@@ -332,7 +332,33 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
   background:rgba(28,28,34,.55);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.45);
   transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
-#bar.hide{opacity:0;pointer-events:none;transform:translate(-50%,14px)}
+#bar.hide{opacity:0;pointer-events:none;transform:translate(-50%,14px);visibility:hidden;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+/* Apple-style liquid glass: specular rim + top sheen (refraction is added by script on desktop Chromium) */
+#bar::before,#dpop::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 140% at 20% -40%,rgba(255,255,255,.22),transparent 55%),radial-gradient(90% 120% at 100% 140%,rgba(255,255,255,.08),transparent 60%)}
+#bar::after,#dpop::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.35));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#bar>*{position:relative;z-index:1}
+#dpop{position:fixed;z-index:25;width:min(560px,calc(100vw - 16px));padding:14px;border-radius:24px;color:#fff;
+  background:rgba(28,28,34,.55);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),0 24px 70px rgba(0,0,0,.55);
+  transform-origin:var(--ox,50%) 100%;transition:opacity .28s ease,transform .38s cubic-bezier(.22,1.2,.36,1),visibility 0s}
+#dpop.hide{opacity:0;transform:translateY(10px) scale(.94);pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .25s ease,visibility 0s linear .25s}
+#dpop>*{position:relative;z-index:1}
+.dp-head{display:flex;align-items:baseline;justify-content:space-between;padding:2px 4px 12px}
+.dp-head b{font-size:15px;font-weight:800}.dp-head span{font-size:12px;color:rgba(255,255,255,.5)}
+.dp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dp-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;text-align:left;font:600 12.5px Inter,sans-serif}
+.dp-c img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:11px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .2s}
+.dp-c:hover img{transform:scale(1.04)}
+.dp-c span{padding:0 2px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dp-c.sel img{box-shadow:0 0 0 2px #fff,0 6px 16px rgba(0,0,0,.35)}
+.dp-c.sel span{color:#fff;font-weight:800}
+.dp-c.sel::after{content:'';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.dp-c:focus-visible{outline:2px solid #e4ff1a;outline-offset:3px;border-radius:12px}
+@media (max-width:760px){.dp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#dpop{padding:12px;border-radius:22px}}
+.mp-des.on{background:rgba(255,255,255,.22)}
 #bar button{font-family:Inter,sans-serif;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mp-art{width:48px;height:48px;border-radius:9px;flex:none;background:linear-gradient(135deg,#ff3d8b,#2a17ff) center/cover;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(255,255,255,.15)}
 .mp-info{min-width:0}
@@ -352,10 +378,8 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .pillb{border:0;border-radius:999px;padding:8px 14px;font:700 13px Inter,sans-serif;background:rgba(255,255,255,.12)}
 .pillb.tapbtn{background:#ff3d8b}
 .mp-right{display:flex;align-items:center;gap:4px}
-.mp-des{position:relative;display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.1);font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.mp-des{position:relative;border:0;color:#fff;display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.1);font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .mp-des svg{width:16px;height:16px;flex:none}
-.mp-des select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.mp-des select option{color:#000}
 .mp-des:hover{background:rgba(255,255,255,.16)}
 .mp-sync{display:flex;align-items:center;height:38px;border-radius:999px;background:rgba(255,255,255,.1);font:600 12px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .mp-sync button{width:32px;height:38px;border:0;background:transparent;font:600 18px Inter,sans-serif;border-radius:999px}
@@ -490,8 +514,13 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 <div id="toast"></div>
 <div id="nowp"></div>
 
+<div id="dpop" class="hide" role="dialog" aria-label="Pilih desain">
+  <div class="dp-head"><b>Desain</b><span>Tekan D buat ganti cepat</span></div>
+  <div class="dp-grid"></div>
+</div>
 <div id="bar" class="hide">
   <div class="mp-art" id="mpArt"></div>
+  <select id="dsel2" class="vh" tabindex="-1" aria-label="Desain"><option value="mix">Mix (5 gaya bergantian)</option><option value="karaoke">Karaoke</option><option value="scroll">Scroll</option><option value="stack">Stack</option><option value="terminal">Terminal</option><option value="vinyl">Vinyl</option><option value="chrome">Chrome</option><option value="glass">Glass</option><option value="liquid">Liquid</option><option value="holo">Holo</option><option value="y2k">Y2K Chrome</option></select>
   <div class="mp-info"><div class="mp-t" id="mpT">Lyric Visualizer</div><div class="mp-a" id="mpA">Mode manual</div></div>
   <div class="mp-mid">
     <div class="mp-ctl">
@@ -503,7 +532,7 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
     <div class="mp-prog"><span id="mpCur">0:00</span><div class="mp-track"><i id="mpFill"></i></div><span id="mpRem">-0:00</span></div>
   </div>
   <div class="mp-right">
-    <label class="mp-des" title="Desain (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span id="dName2">Mix</span><select id="dsel2" aria-label="Desain"><option value="mix">Mix (5 gaya bergantian)</option><option value="karaoke">Karaoke</option><option value="scroll">Scroll</option><option value="stack">Stack</option><option value="terminal">Terminal</option><option value="vinyl">Vinyl</option><option value="chrome">Chrome</option><option value="glass">Glass</option><option value="liquid">Liquid</option><option value="holo">Holo</option><option value="y2k">Y2K Chrome</option></select></label>
+    <button class="mp-des" id="bDes" type="button" title="Desain (D)" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span id="dName2">Mix</span></button>
     <div class="mp-sync" title="Geser sinkron lirik ( [ / ] )"><button id="bSm" aria-label="Lirik lebih cepat">−</button><span id="syncV">0.0s</span><button id="bSp" aria-label="Lirik lebih lambat">+</button></div>
     <button id="bFull" class="ib" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button id="bEdit" class="ib" title="Lirik & pengaturan" aria-label="Lirik dan pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 13.5h4"/></svg></button>
@@ -872,7 +901,7 @@ const MOBILE=matchMedia('(hover:none)').matches||Math.min(innerWidth,innerHeight
 // SVG refraction in backdrop-filter runs on the CPU: desktop Chromium only, phones get GPU blur
 const LGX=!MOBILE&&/Chrome\//.test(navigator.userAgent)&&!/Firefox|FxiOS/.test(navigator.userAgent);
 const LGC={};
-function lgMap(W,H,R){const key=W+'x'+H;if(LGC[key])return LGC[key];
+function lgMap(W,H,R){const key=W+'x'+H+'x'+Math.round(R);if(LGC[key])return LGC[key];
   const sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc),r=R*sc,b=Math.min(w,h)*.3;
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),im=g.createImageData(w,h),d=im.data;
   const hx=w/2-r,hy=h/2-r;
@@ -986,7 +1015,7 @@ function applyBg(r){
 }
 const DNAME={mix:'Mix',karaoke:'Karaoke',scroll:'Scroll',stack:'Stack',terminal:'Terminal',vinyl:'Vinyl',chrome:'Chrome',glass:'Glass',liquid:'Liquid',holo:'Holo',y2k:'Y2K Chrome'};
 const DLIST=Object.keys(DNAME);
-function applyDesign(d,quiet){design=DNAME[d]?d:'mix';store.set('design',design);$('#dsel').value=design;$('#dsel2').value=design;landSync();const dn2=$('#dName2');if(dn2)dn2.textContent=DNAME[design];
+function applyDesign(d,quiet){design=DNAME[d]?d:'mix';store.set('design',design);$('#dsel').value=design;$('#dsel2').value=design;landSync();if(typeof markPop==='function')markPop();const dn2=$('#dName2');if(dn2)dn2.textContent=DNAME[design];
   assignScenes(lines);stage.innerHTML='';scene=null;curLine=-2;if(!quiet)toast('Desain: '+DNAME[design])}
 function nudge(d){offset=Math.round((offset+d)*10)/10;$('#offset').value=offset;syncLabel();store.set('offset',String(offset));curLine=-2;
   toast(`Offset ${offset>0?'+':''}${offset.toFixed(1)} dtk (${d<0?'lirik dimajukan':'lirik dimundurkan'})`)}
@@ -1067,7 +1096,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('#bEdit').onclick=()=>{if(src!=='spotify')pause();$('#setup').classList.remove('hidden')};
 stage.onclick=()=>{if(mode==='tap')tap()};
 
-let hideT;function showBar(){$('#bar').classList.remove('hide');miniPlayer();document.body.style.cursor='';clearTimeout(hideT);hideT=setTimeout(()=>{if(playing||src==='spotify'){$('#bar').classList.add('hide');document.body.style.cursor='none'}},2500)}
+let hideT;function showBar(){$('#bar').classList.remove('hide');miniPlayer();liquidGlass($('#bar'),'lgb',20,40);document.body.style.cursor='';clearTimeout(hideT);hideT=setTimeout(()=>{if((playing||src==='spotify')&&!popOpen){$('#bar').classList.add('hide');document.body.style.cursor='none'}},2500)}
 addEventListener('mousemove',showBar);addEventListener('touchstart',showBar);
 addEventListener('keydown',e=>{
   if(!$('#setup').classList.contains('hidden'))return;
@@ -1207,6 +1236,42 @@ if(location.protocol==='file:')$('#fileWarn').style.display='';
   refreshSpButtons();
 })();
 
+/* ---------- liquid glass for UI chrome (bar + design menu) ---------- */
+function liquidGlass(el,id,R,scale){
+  if(!LGX||!el)return;const W=el.offsetWidth,H=el.offsetHeight;if(!W||!H)return;
+  const key=W+'x'+H;if(el.dataset.lgk===key)return;el.dataset.lgk=key;
+  let defs=document.getElementById('lgdefs');
+  if(!defs){defs=document.createElementNS('http://www.w3.org/2000/svg','svg');defs.id='lgdefs';defs.setAttribute('width','0');defs.setAttribute('height','0');defs.style.position='absolute';document.body.appendChild(defs)}
+  const u=lgMap(W,H,Math.min(R,H/2)),dm=(sc,res)=>`<feDisplacementMap in="b" in2="m" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="${res}"/>`;
+  const old=defs.querySelector('#'+id);if(old)old.remove();
+  defs.insertAdjacentHTML('beforeend',`<filter id="${id}" x="0" y="0" width="${W}" height="${H}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feImage href="${u}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="m"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>${dm(scale,'dr')}${dm(scale*.95,'dg')}${dm(scale*.9,'db')}
+<feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/>
+<feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/>
+<feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/>
+<feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cb" mode="screen" result="c"/>
+<feColorMatrix in="c" type="saturate" values="1.7"/></filter>`);
+  el.style.webkitBackdropFilter=el.style.backdropFilter=`url(#${id})`;
+}
+/* ---------- design menu (popover) ---------- */
+const DORDER=['mix','karaoke','scroll','glass','vinyl','chrome','liquid','holo','y2k','stack','terminal'];
+const dpop=$('#dpop');let popOpen=false;
+dpop.querySelector('.dp-grid').innerHTML=DORDER.map(d=>`<button class="dp-c" type="button" data-d="${d}"><img src="thumbs/${d}.webp" alt="" loading="lazy" width="480" height="270"><span>${DNAME[d]}</span></button>`).join('');
+dpop.querySelectorAll('.dp-c').forEach(c=>c.onclick=()=>{applyDesign(c.dataset.d);closePop()});
+function markPop(){dpop.querySelectorAll('.dp-c').forEach(c=>c.classList.toggle('sel',c.dataset.d===design))}
+function openPop(){
+  markPop();popOpen=true;const b=$('#bDes').getBoundingClientRect(),bar=$('#bar').getBoundingClientRect();
+  dpop.classList.remove('hide');const w=dpop.offsetWidth;
+  const left=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2));
+  dpop.style.left=left+'px';dpop.style.bottom=(innerHeight-bar.top+10)+'px';dpop.style.setProperty('--ox',(b.left+b.width/2-left)+'px');
+  $('#bDes').classList.add('on');$('#bDes').setAttribute('aria-expanded','true');
+  liquidGlass(dpop,'lgp',24,46);clearTimeout(hideT);
+}
+function closePop(){if(!popOpen)return;popOpen=false;dpop.classList.add('hide');$('#bDes').classList.remove('on');$('#bDes').setAttribute('aria-expanded','false');showBar()}
+$('#bDes').onclick=e=>{e.stopPropagation();popOpen?closePop():openPop()};
+addEventListener('pointerdown',e=>{if(popOpen&&!dpop.contains(e.target)&&!$('#bDes').contains(e.target))closePop()},true);
+addEventListener('keydown',e=>{if(popOpen&&e.key==='Escape'){e.stopPropagation();closePop()}},true);
 /* ---------- mini player (Apple Music style) ---------- */
 const fmtT=x=>{x=Math.max(0,x|0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 function syncLabel(){const v=$('#syncV');if(v)v.textContent=(offset>0?'+':'')+offset.toFixed(1)+'s'}
