@@ -209,8 +209,10 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .scene.glass{animation:none}
 .gbk{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1d1f25,#0a0b0e 70%)}
 .gbk .st{position:absolute;inset:-60%;transform:rotate(-24deg)}
-.gbk .st::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 2px,transparent 2px 56px);animation:stx 5s linear infinite;animation-delay:inherit}
-@keyframes stx{to{background-position:56px 0}}
+.gbk .st::before{content:'';position:absolute;inset:0 0 0 -56px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 2px,transparent 2px 56px);animation:stx 5s linear infinite;animation-delay:inherit;will-change:transform}
+@keyframes stx{to{transform:translateX(56px)}}
+.gbk .orb,.gbk .orb b,.gbk .beam{will-change:transform}
+.glass .card.lg{will-change:transform}
 .gbk .beam{position:absolute;inset:-30% -60%;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.09) 50%,transparent 58%);animation:beam 9s ease-in-out infinite}
 @keyframes beam{0%{transform:translateX(-45%)}100%{transform:translateX(45%)}}
 .gbk .orb{position:absolute;left:50%;top:50%;width:0;height:0;animation:orbit linear infinite}
@@ -221,6 +223,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
   -webkit-backdrop-filter:blur(5px) saturate(1.5) brightness(1.08);backdrop-filter:blur(5px) saturate(1.5) brightness(1.08);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 2px 2px 1px -1px rgba(255,255,255,.95),inset -2px -2px 1px -1px rgba(255,255,255,.5),inset 0 14px 30px -14px rgba(255,255,255,.35),inset 0 -16px 30px -18px rgba(255,255,255,.22),0 40px 90px rgba(0,0,0,.6)}
 .glass .card.lg.lgx{-webkit-backdrop-filter:url(#lgf);backdrop-filter:url(#lgf)}
+.glass .card.lg:not(.lgx){-webkit-backdrop-filter:blur(18px) saturate(1.5) brightness(1.08);backdrop-filter:blur(18px) saturate(1.5) brightness(1.08)}
 .glass .card.lg::before{left:0;right:0;top:0;height:100%;border-radius:inherit;background:radial-gradient(120% 70% at 25% -15%,rgba(255,255,255,.26),transparent 55%),radial-gradient(80% 60% at 90% 120%,rgba(255,255,255,.1),transparent 60%)}
 .glass .card.lg::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 60%,rgba(255,255,255,.6));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
@@ -244,7 +247,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .glass .pill .t1{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .glass .pill .t2{font-size:12px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .glass .pill .pb{height:4px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:7px;overflow:hidden}
-.glass .pill .pb i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
+.glass .pill .pb i{display:block;height:100%;width:100%;background:#fff;border-radius:4px;transform-origin:left;transform:scaleX(0)}
 .glass .card.lg.c3{height:min(56vh,560px);width:min(72vw,118vh);margin-top:9vh;padding:0 5vw;display:flex;flex-direction:column;justify-content:center;gap:3.2vh;text-align:left}
 .c3 .pv,.c3 .nx{position:relative;font-weight:800;font-size:min(2.3vw,3.6vh);line-height:1.2;color:rgba(255,255,255,.3);filter:blur(1.2px);transform-origin:left center;min-height:1.2em}
 .c3 .cu{position:relative;font-weight:800;line-height:1.08;letter-spacing:-.02em;transform-origin:left center}
@@ -256,6 +259,8 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 @keyframes nxIn{from{transform:translateY(80%);opacity:0}}
 .c3 .cu .sw{--p:-20%;display:inline-block;color:transparent;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.3) calc(var(--p) + 20%));-webkit-background-clip:text;background-clip:text;
   transition:--p .09s linear,transform .6s cubic-bezier(.22,1,.36,1),filter .5s}
+.c3 .dots3 i{display:inline-block;width:.3em;height:.3em;border-radius:50%;background:#fff;margin-right:.28em;opacity:.35;animation:dp 1.5s ease-in-out infinite}
+.c3 .dots3 i:nth-child(2){animation-delay:.2s}.c3 .dots3 i:nth-child(3){animation-delay:.4s}
 .c3 .cu .sw.on{transform:translateY(-.05em);filter:drop-shadow(0 0 .25em rgba(255,255,255,.45))}
 
 /* liquid ripple */
@@ -688,7 +693,9 @@ S.chrome={build(r,l){r.className='scene chrome';
     wr.classList.remove('pop');void wr.offsetWidth;wr.classList.add('pop')}};
 
 const mbg=()=>'<div class="mb"><b></b><b></b><b></b></div>';
-const LGX=/Chrome\//.test(navigator.userAgent)&&!/Firefox|FxiOS/.test(navigator.userAgent);
+const MOBILE=matchMedia('(hover:none)').matches||Math.min(innerWidth,innerHeight)<600;
+// SVG refraction in backdrop-filter runs on the CPU: desktop Chromium only, phones get GPU blur
+const LGX=!MOBILE&&/Chrome\//.test(navigator.userAgent)&&!/Firefox|FxiOS/.test(navigator.userAgent);
 const LGC={};
 function lgMap(W,H,R){const key=W+'x'+H;if(LGC[key])return LGC[key];
   const sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc),r=R*sc,b=Math.min(w,h)*.3;
@@ -714,26 +721,31 @@ function lgFilter(r,c){const W=c.offsetWidth,H=c.offsetHeight,u=lgMap(W,H,Math.m
 <feComponentTransfer in="s"><feFuncR type="linear" slope="1.08" intercept=".02"/><feFuncG type="linear" slope="1.08" intercept=".02"/><feFuncB type="linear" slope="1.08" intercept=".02"/></feComponentTransfer></filter>`;
   c.classList.add('lgx')}
 const ph=dur=>`-${((performance.now()/1000)%dur).toFixed(2)}s`;
-S.glass={build(r,l,li){r.className='scene glass';
+S.glass={persistent:true,
+  // built once per track: background, pill and glass card stay alive, only the 3 lines inside are swapped
+  build(r,ls){r.className='scene glass';this.lines=ls;this.cur=-9;
     const orbs=[[30,30,0,26],[16,38,.33,34],[22,22,.66,20]];
     const ob=orbs.map(([z,R,f,du])=>{const dl=`calc(${ph(du)} - ${(f*du).toFixed(2)}s)`;
       return `<div class="orb" style="animation-duration:${du}s;animation-delay:${dl}"><b style="width:${z}vmin;height:${z}vmin;left:${R}vw;top:${-z/2}vmin;margin-left:${-z/2}vmin;animation-duration:${du}s;animation-delay:${dl}"></b></div>`}).join('');
     const sv=src==='spotify';
-    r.innerHTML=`<div class="gbk"><div class="st" style="animation-delay:${ph(5)}"></div><div class="beam" style="animation-delay:${ph(18)}"></div>${ob}</div>
+    r.innerHTML=`<div class="gbk"><div class="st" style="animation-delay:${ph(5)}"></div>${MOBILE?'':`<div class="beam" style="animation-delay:${ph(18)}"></div>`}${ob}</div>
 <div class="pill"><div class="cv"></div><div class="tt"><div class="t1"></div><div class="t2"></div><div class="pb"><i></i></div></div></div>
-<div class="card lg c3" style="animation-delay:${ph(14)}"><div class="pv">${esc(nearText(li,-1))||'&nbsp;'}</div><div class="cu">${l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' ')}</div><div class="nx">${esc(nearText(li,1))||'&nbsp;'}</div></div><svg class="lgsvg" width="0" height="0" style="position:absolute"></svg>`;
+<div class="card lg c3" style="animation-delay:${ph(14)}"></div><svg class="lgsvg" width="0" height="0" style="position:absolute"></svg>`;
     r.querySelector('.t1').textContent=sv&&sp.title?sp.title:'Lyric Visualizer';
     r.querySelector('.t2').textContent=sv&&sp.artist?sp.artist:'Mode manual';
     if(sv&&sp.art)r.querySelector('.cv').style.backgroundImage=cssUrl(sp.art);
-    const c=r.querySelector('.card'),cu=r.querySelector('.cu');
-    fit(cu,c.clientWidth-innerWidth*.1,c.clientHeight*.5,innerHeight*.085);
-    this.pb=r.querySelector('.pb i');this.ws=[...cu.querySelectorAll('.sw')];this.last=[];if(LGX)lgFilter(r,c)},
+    this.card=r.querySelector('.card');this.pb=r.querySelector('.pb i');this.ws=[];this.last=[];this.l=null;
+    if(LGX)lgFilter(r,this.card)},
+  line(r,li){if(li===this.cur)return;this.cur=li;const l=li>=0?this.lines[li]:null,c=this.card;
+    c.innerHTML=`<div class="pv">${esc(nearText(Math.max(li,0),-1))||'&nbsp;'}</div><div class="cu">${l&&l.text?l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' '):'<span class="dots3"><i></i><i></i><i></i></span>'}</div><div class="nx">${esc(nearText(li,1))||'&nbsp;'}</div>`;
+    const cu=c.querySelector('.cu');fit(cu,c.clientWidth-(MOBILE?innerWidth*.12:innerWidth*.1),c.clientHeight*.5,innerHeight*.085);
+    this.ws=[...cu.querySelectorAll('.sw')];this.last=[]},
   word(r,l,wi){this.ws.forEach((x,k)=>x.classList.toggle('on',k===wi))},
   tick(r,el,l,t){l.words.forEach((w,k)=>{const x=this.ws[k];if(!x)return;const nx=k+1<l.words.length?l.words[k+1].t:Math.min(l.end,w.t+1);
     const q=Math.max(0,Math.min(1,(t-w.t)/Math.min(1.1,Math.max(.12,nx-w.t))));const v=(-20+q*120).toFixed(1)+'%';
     if(this.last[k]!==v){this.last[k]=v;x.style.setProperty('--p',v)}});
     const tot=src==='spotify'?sp.dur:(lines.length?lines[lines.length-1].end+1:0);
-    if(this.pb&&tot)this.pb.style.width=Math.min(100,rawNow()/tot*100).toFixed(2)+'%'}};
+    if(this.pb&&tot)this.pb.style.transform=`scaleX(${Math.min(1,rawNow()/tot).toFixed(4)})`}};
 
 S.liquid={build(r,l){r.className='scene liquid rp';
     const orbs=[[30,30,0,26],[16,38,.33,34],[22,22,.66,20]];
