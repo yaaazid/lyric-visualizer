@@ -171,11 +171,13 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .chrome{background:radial-gradient(ellipse 80% 60% at 50% 115%,#4d5566,#0b0d12 65%),#0b0d12;flex-direction:column}
 .chrome .hz{position:absolute;left:0;right:0;top:60%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);box-shadow:0 0 34px 6px rgba(170,195,255,.22)}
 .chrome .wr{margin-top:-14vh}
-.chrome .liq{filter:url(#liqf)}
-.chrome .w{font-family:'Archivo Black',sans-serif;
-  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 150% 0/250% 100% no-repeat,linear-gradient(180deg,#fff 0%,#eef2f7 10%,#9aa3b2 22%,#1a1e26 26%,#5a6372 30%,#d9e0ea 40%,#fff 48%,#aab3c1 60%,#23272f 66%,#6b7483 72%,#e6ebf2 84%,#fff 100%) 0 0/100% 220%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;animation:merc 5s ease-in-out infinite;
-  -webkit-box-reflect:below -.06em linear-gradient(transparent 45%,rgba(255,255,255,.25))}
+.chrome .wr{display:grid;will-change:transform}
+.chrome .wr>div{grid-area:1/1}
+.chrome .w2{font-family:'Archivo Black',sans-serif;letter-spacing:.03em;padding:0 .15em;line-height:1;white-space:nowrap;color:transparent;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%) 160% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;mix-blend-mode:overlay;animation:chsh 3.6s ease-in-out infinite}
+@keyframes chsh{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}
+.chrome .w{font-family:'Archivo Black',sans-serif;color:#fff;letter-spacing:.03em;padding:0 .15em;filter:url(#chf);
+  -webkit-box-reflect:below -.02em linear-gradient(transparent 50%,rgba(255,255,255,.18))}
 @keyframes merc{0%{background-position:150% 0,0 0}50%{background-position:-60% 0,0 100%}100%{background-position:150% 0,0 0}}
 .chrome .drop{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 8%,#c9d1dc 22%,#3a404b 55%,#0b0d12 75%,#7d8696 100%);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:bobd 6s ease-in-out infinite alternate}
 @keyframes bobd{to{transform:translateY(-3vh) scale(1.08,.94)}}
@@ -603,12 +605,31 @@ function hl(r,sel,wi){r.querySelectorAll(sel+' span').forEach((x,k)=>x.classList
 function bigWord(r,l,wi,maxW,maxH,start,anim){const w=r.querySelector('.w'),wr=r.querySelector('.wr');
   w.textContent=wi>=0?l.words[wi].w:'';fit(w,maxW,maxH,start);wr.classList.remove(anim);void wr.offsetWidth;wr.classList.add(anim)}
 
-const LIQF='<svg width="0" height="0" style="position:absolute"><filter id="liqf" x="-15%" y="-25%" width="130%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.03" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="8s" values="0.011 0.03;0.017 0.046;0.011 0.03" repeatCount="indefinite"/></feTurbulence><feDisplacementMap id="liqd" in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
+const CHF=`<svg width="0" height="0" style="position:absolute"><filter id="chf" x="-10%" y="-30%" width="120%" height="170%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.005 0.01" numOctaves="1" seed="3" result="n"/>
+<feDisplacementMap class="k-d" in="SourceAlpha" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+<feGaussianBlur class="k-b1" in="wob" stdDeviation="4" result="b1"/>
+<feColorMatrix in="b1" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 20 -9" result="shape"/>
+<feGaussianBlur class="k-b2" in="shape" stdDeviation="12" result="h"/>
+<feDiffuseLighting class="k-ss" in="h" surfaceScale="10" diffuseConstant="1" lighting-color="#fff" result="diff"><feDistantLight class="k-la" azimuth="270" elevation="35"/></feDiffuseLighting>
+<feComponentTransfer in="diff" result="env"><feFuncR type="table" tableValues="0.06 0.55 1 0.28 0.85 1"/><feFuncG type="table" tableValues="0.06 0.55 1 0.28 0.85 1"/><feFuncB type="table" tableValues="0.1 0.6 1 0.36 0.9 1"/></feComponentTransfer>
+<feSpecularLighting class="k-ss" in="h" surfaceScale="10" specularConstant="1.2" specularExponent="30" lighting-color="#fff" result="spec"><feDistantLight class="k-sa" azimuth="235" elevation="55"/></feSpecularLighting>
+<feComposite in="env" in2="spec" operator="arithmetic" k1="0" k2="1" k3="0.9" k4="0" result="lit"/>
+<feComposite in="lit" in2="shape" operator="in" result="chrome"/>
+<feGaussianBlur class="k-sb" in="shape" stdDeviation="12" result="sb"/><feOffset class="k-so" in="sb" dy="18" result="so"/>
+<feColorMatrix in="so" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0" result="shadow"/>
+<feMerge><feMergeNode in="shadow"/><feMergeNode in="chrome"/></feMerge></filter></svg>`;
 S.chrome={build(r,l){r.className='scene chrome';
     const dr=[[14,66,5],[22,74,2.4],[80,70,4],[88,62,2],[70,78,1.6]].map(([x,y,z],k)=>`<i class="drop" style="left:${x}%;top:${y}%;width:${z}vh;height:${z}vh;animation-delay:-${k*1.3}s"></i>`).join('');
-    r.innerHTML=LIQF+`<div class="hz"></div>${dr}<div class="liq"><div class="wr"><div class="w"></div></div></div><div class="ln">${wl(l)}</div>`;this.hit=performance.now();this.d=r.querySelector('#liqd')},
-  word(r,l,wi){bigWord(r,l,wi,innerWidth*.86,innerHeight*.3,innerHeight*.26,'pop');hl(r,'.ln',wi);this.hit=performance.now()},
-  tick(){if(!this.d)return;const dt=(performance.now()-this.hit)/1000;this.d.setAttribute('scale',(10+46*Math.exp(-dt*4.5)).toFixed(1))}};
+    r.innerHTML=CHF+`<div class="hz"></div>${dr}<div class="wr"><div class="w"></div><div class="w2"></div></div><div class="ln">${wl(l)}</div>`;
+    this.hit=performance.now();const q=c=>[...r.querySelectorAll('.'+c)];
+    this.f={d:q('k-d'),b1:q('k-b1'),b2:q('k-b2'),ss:q('k-ss'),la:q('k-la'),sa:q('k-sa'),sb:q('k-sb'),so:q('k-so')};this.k=1},
+  scaleF(){const k=this.k,f=this.f,set=(a,n,v)=>a.forEach(e=>e.setAttribute(n,v));
+    set(f.b1,'stdDeviation',(4*k).toFixed(2));set(f.b2,'stdDeviation',(12*k).toFixed(2));set(f.ss,'surfaceScale',(10*k).toFixed(2));
+    set(f.sb,'stdDeviation',(12*k).toFixed(2));set(f.so,'dy',(18*k).toFixed(1))},
+  word(r,l,wi){bigWord(r,l,wi,innerWidth*.86,innerHeight*.3,innerHeight*.26,'pop');hl(r,'.ln',wi);this.hit=performance.now();
+    const w=r.querySelector('.w'),w2=r.querySelector('.w2'),fs=parseFloat(w.style.fontSize)||200;w2.textContent=w.textContent;w2.style.fontSize=w.style.fontSize;
+    this.k=fs/200;this.scaleF();this.f.d.forEach(e=>e.setAttribute('scale',(8*this.k).toFixed(1)))}};
 
 const mbg=()=>'<div class="mb"><b></b><b></b><b></b></div>';
 const LGX=/Chrome\//.test(navigator.userAgent)&&!/Firefox|FxiOS/.test(navigator.userAgent);
