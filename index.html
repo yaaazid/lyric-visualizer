@@ -342,7 +342,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 #bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;
   width:min(940px,calc(100vw - 24px));display:grid;grid-template-columns:auto minmax(0,1.1fr) minmax(0,1.6fr) auto;align-items:center;gap:14px;
   padding:10px 12px 10px 10px;border-radius:20px;color:#fff;
-  background:rgba(28,28,34,.55);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(20,20,26,.24) 40%,rgba(20,20,26,.34));-webkit-backdrop-filter:blur(10px) saturate(1.9) brightness(1.06);backdrop-filter:blur(10px) saturate(1.9) brightness(1.06);will-change:transform,opacity;
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(255,255,255,.22),inset 5px 5px 9px -6px rgba(255,255,255,.55),inset -6px -8px 14px -8px rgba(0,0,0,.35),inset 0 16px 22px -18px rgba(255,255,255,.3),0 2px 6px rgba(0,0,0,.18),0 18px 50px rgba(0,0,0,.4);
   transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
 #bar.hide{opacity:0;pointer-events:none;transform:translate(-50%,14px);visibility:hidden;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
@@ -350,18 +350,26 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 #bar::before,#dpop::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;transition:background-position .3s;
   background:radial-gradient(60% 150% at var(--lx,22%) -55%,rgba(255,255,255,.32),transparent 60%),radial-gradient(70% 120% at calc(100% - var(--lx,22%)) 150%,rgba(255,255,255,.12),transparent 60%)}
 #bar::after,#dpop::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
-  background:conic-gradient(from var(--ang),rgba(255,255,255,.95) 0deg,rgba(255,255,255,.35) 40deg,rgba(255,255,255,.06) 110deg,rgba(255,255,255,.04) 150deg,rgba(255,255,255,.6) 185deg,rgba(255,255,255,.12) 225deg,rgba(255,255,255,.04) 300deg,rgba(255,255,255,.95) 360deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rimspin 10s linear infinite}
-@property --ang{syntax:'<angle>';inherits:false;initial-value:-40deg}
-@keyframes rimspin{from{--ang:-40deg}to{--ang:320deg}}
+  background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.06) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.22));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#bar>.lgrim,#dpop>.lgrim{position:absolute;z-index:2;inset:0;border-radius:inherit;padding:1.2px;overflow:hidden;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.lgrim b{position:absolute;left:50%;top:50%;width:115%;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);will-change:transform;
+  background:conic-gradient(rgba(255,255,255,.95) 0deg,rgba(255,255,255,.3) 35deg,rgba(255,255,255,0) 90deg,rgba(255,255,255,0) 160deg,rgba(255,255,255,.6) 185deg,rgba(255,255,255,0) 230deg,rgba(255,255,255,0) 320deg,rgba(255,255,255,.95) 360deg);
+  animation:rimspin 10s linear infinite}
+@keyframes rimspin{from{transform:translate(-50%,-50%) rotate(-40deg)}to{transform:translate(-50%,-50%) rotate(320deg)}}
+#bar.hide .lgrim b,#dpop.hide .lgrim b{animation-play-state:paused}
 /* liquid drop -> pill entrance, jelly settle */
-@keyframes barIn{0%{opacity:0;transform:translate(-50%,16px) scale(.34,.62)}45%{opacity:1;transform:translate(-50%,-2px) scale(1.04,.93)}68%{transform:translate(-50%,0) scale(.985,1.025)}84%{transform:translate(-50%,0) scale(1.006,.995)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
-@keyframes barKids{from{opacity:0;transform:translateY(5px) scale(.96)}}
-#bar.in{animation:barIn .78s cubic-bezier(.3,1.2,.4,1) both}
-#bar.in>*:not(.lgrain){animation:barKids .45s .16s cubic-bezier(.22,1,.36,1) both}
-@keyframes popIn{0%{opacity:0;transform:translateY(14px) scale(.5,.32)}50%{opacity:1;transform:translateY(-2px) scale(1.03,.96)}72%{transform:scale(.99,1.015)}100%{opacity:1;transform:none}}
-#dpop.in{animation:popIn .62s cubic-bezier(.3,1.2,.4,1) both}
-#dpop.in .dp-c{animation:barKids .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes barIn{from{transform:translate(-50%,18px) scale(.36,.6)}to{transform:translate(-50%,0) scale(1)}}
+@keyframes lgFade{from{opacity:0}}
+@keyframes barKids{from{opacity:0}}
+#bar.in{animation:barIn .9s cubic-bezier(.2,1.25,.4,1) both,lgFade .22s ease-out both}
+@supports (animation-timing-function:linear(0,1)){#bar.in{animation:barIn .9s linear(0,0.0267,0.099,0.2047,0.3322,0.4711,0.612,0.7473,0.8711,0.9789,1.0682,1.1376,1.1873,1.2183,1.2323,1.2317,1.2192,1.1977,1.1699,1.1383,1.1054,1.073,1.0427,1.0157,0.9929,0.9745,0.9609,0.9517,0.9467,0.9454,0.9472,0.9513,0.9572,0.9643,0.9719,0.9796,0.9869,0.9936,0.9994,1.0042,1.0078,1.0104,1.012,1.0127,1.0126,1.0119,1.0107,1.0091,1) both,lgFade .22s ease-out both}}
+#bar.in>*:not(.lgrain):not(.lgrim){animation:barKids .35s .18s ease-out both}
+@keyframes popIn{from{transform:translateY(16px) scale(.5,.34)}to{transform:none}}
+#dpop.in{animation:popIn .7s cubic-bezier(.2,1.25,.4,1) both,lgFade .18s ease-out both}
+@supports (animation-timing-function:linear(0,1)){#dpop.in{animation:popIn .7s linear(0,0.0334,0.1206,0.2432,0.3851,0.5326,0.675,0.8043,0.9155,1.0056,1.0741,1.1215,1.15,1.1621,1.161,1.1498,1.1318,1.1096,1.0857,1.0619,1.0399,1.0205,1.0045,0.9919,0.9828,0.977,0.9741,0.9735,0.9747,0.9773,0.9807,0.9845,0.9884,0.9921,0.9955,0.9983,1.0006,1.0023,1.0034,1.0041,1.0043,1.0042,1.0039,1.0034,1.0028,1.0021,1.0015,1.0009,1) both,lgFade .18s ease-out both}}
+#dpop.in .dp-c{animation:barKids .3s ease-out both}
 /* "Real light": thin rainbow dispersion along the lower rim + brighter upper rim */
 #bar>.lgrain,#dpop>.lgrain{position:absolute;z-index:2;left:0;right:0;top:30%;bottom:0;pointer-events:none;border-radius:0 0 20px 20px;
   -webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);filter:blur(2.2px);opacity:.95;mix-blend-mode:screen}
@@ -386,7 +394,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 #bar.light .ib:hover,#bar.light .mp-des:hover,#bar.light .mp-sync button:hover{background:rgba(0,0,0,.08)}
 #bar>*{position:relative;z-index:1}
 #dpop{position:fixed;z-index:25;width:min(560px,calc(100vw - 16px));padding:14px;border-radius:24px;color:#fff;
-  background:rgba(28,28,34,.55);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
+  background:linear-gradient(180deg,rgba(40,40,48,.58),rgba(18,18,24,.72));-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(255,255,255,.22),inset 5px 5px 9px -6px rgba(255,255,255,.55),inset -6px -8px 14px -8px rgba(0,0,0,.35),inset 0 16px 22px -18px rgba(255,255,255,.3),0 2px 6px rgba(0,0,0,.18),0 24px 70px rgba(0,0,0,.5);
   transform-origin:var(--ox,50%) 100%;transition:opacity .28s ease,transform .38s cubic-bezier(.22,1.2,.36,1),visibility 0s}
 #dpop.hide{opacity:0;transform:translateY(10px) scale(.94);pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .25s ease,visibility 0s linear .25s}
@@ -569,7 +577,7 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 <div id="nowp"></div>
 
 <div id="dpop" class="hide" role="dialog" aria-label="Pilih desain">
-  <i class="lgrain" aria-hidden="true"></i>
+  <i class="lgrain" aria-hidden="true"></i><i class="lgrim" aria-hidden="true"><b></b></i>
   <div class="dp-head"><b>Desain</b><span>Tekan D buat ganti cepat</span></div>
   <div class="dp-grid"></div>
   <div class="dp-tools">
@@ -579,7 +587,7 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
   </div>
 </div>
 <div id="bar" class="hide">
-  <i class="lgrain" aria-hidden="true"></i>
+  <i class="lgrain" aria-hidden="true"></i><i class="lgrim" aria-hidden="true"><b></b></i>
   <div class="mp-art" id="mpArt"></div>
   <select id="dsel2" class="vh" tabindex="-1" aria-label="Desain"><option value="mix">Mix (5 gaya bergantian)</option><option value="karaoke">Karaoke</option><option value="scroll">Scroll</option><option value="stack">Stack</option><option value="terminal">Terminal</option><option value="vinyl">Vinyl</option><option value="chrome">Chrome</option><option value="glass">Glass</option><option value="liquid">Liquid</option><option value="holo">Holo</option><option value="y2k">Y2K Chrome</option></select>
   <div class="mp-info"><div class="mp-t" id="mpT">Lyric Visualizer</div><div class="mp-a" id="mpA">Mode manual</div></div>
@@ -1175,7 +1183,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('#bEdit').onclick=()=>{if(src!=='spotify')pause();$('#setup').classList.remove('hidden')};
 stage.onclick=()=>{if(mode==='tap')tap()};
 
-let hideT;function showBar(){const bar=$('#bar');if(bar.classList.contains('hide')){bar.classList.remove('hide','in');void bar.offsetWidth;bar.classList.add('in')}miniPlayer();liquidGlass($('#bar'),'lgb',20,56);document.body.style.cursor='';clearTimeout(hideT);hideT=setTimeout(()=>{if((playing||src==='spotify')&&!popOpen){$('#bar').classList.remove('in');$('#bar').classList.add('hide');document.body.style.cursor='none'}},2500)}
+let hideT;function showBar(){const bar=$('#bar');if(bar.classList.contains('hide')){bar.classList.remove('hide','in');void bar.offsetWidth;bar.classList.add('in')}miniPlayer();document.body.style.cursor='';clearTimeout(hideT);hideT=setTimeout(()=>{if((playing||src==='spotify')&&!popOpen){$('#bar').classList.remove('in');$('#bar').classList.add('hide');document.body.style.cursor='none'}},2500)}
 addEventListener('mousemove',showBar);addEventListener('touchstart',showBar);
 addEventListener('keydown',e=>{
   if(!$('#setup').classList.contains('hidden'))return;
@@ -1364,7 +1372,7 @@ function openPop(){
   $('#bDes').classList.add('on');$('#bDes').setAttribute('aria-expanded','true');
   void dpop.offsetWidth;dpop.classList.add('in');
   dpop.querySelectorAll('.dp-c').forEach((c,k)=>c.style.animationDelay=(120+k*22)+'ms');
-  liquidGlass(dpop,'lgp',24,60,12);clearTimeout(hideT);
+  clearTimeout(hideT);
 }
 function closePop(){if(!popOpen)return;popOpen=false;dpop.classList.remove('in');dpop.classList.add('hide');$('#bDes').classList.remove('on');$('#bDes').setAttribute('aria-expanded','false');showBar()}
 $('#bDes').onclick=e=>{e.stopPropagation();popOpen?closePop():openPop()};
