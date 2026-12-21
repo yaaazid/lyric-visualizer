@@ -16,7 +16,15 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#fff}
-#stage{position:fixed;inset:0;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;z-index:1}
+/* looping background videos (one per design, rendered from each design's own backdrop) */
+#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s;background:#000}
+#bgv.on{opacity:1}
+#bgv.ov{z-index:2;mix-blend-mode:soft-light;background:transparent}
+.scene.vb{background:transparent!important}
+.vb .gbk,.vb .kbg,.vb .mb,.vb .amb,.vb .art,.vb .vig,.vb .hz,.vb .drop,.vb .star,.vb.neon .rays{display:none!important}
+.vb.book .paper{background:transparent}
+.vb.terminal::after{display:none}
 .scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:sceneIn .35s ease-out}
 @keyframes sceneIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 .pop{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
@@ -400,6 +408,7 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 </style>
 </head>
 <body>
+<video id="bgv" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-hidden="true"></video>
 <div id="stage"></div>
 <div id="prog"></div>
 <div id="toast"></div>
@@ -828,11 +837,29 @@ function build(li,isEnd){
   if(P&&P.persistent&&lines.length&&!isEnd){
     let r=stage.firstChild;
     if(scene!==P||P.lines!==lines||!r||r.dataset.d!==design){stage.innerHTML='';r=document.createElement('div');r.dataset.d=design;stage.appendChild(r);P.build(r,lines)}
-    scene=P;P.line(r,li);curWord=-2;return;
+    scene=P;P.line(r,li);curWord=-2;applyBg(r);return;
   }
   stage.innerHTML='';const r=document.createElement('div');stage.appendChild(r);
-  if(li<0||!lines[li].text||isEnd){scene=S.idle;S.idle.build(r,null,isEnd);curWord=-2;return}
-  const l=lines[li];scene=S[l.scene];scene.build(r,l,li);curWord=-2;
+  if(li<0||!lines[li].text||isEnd){scene=S.idle;S.idle.build(r,null,isEnd);curWord=-2;applyBg(r);return}
+  const l=lines[li];scene=S[l.scene];scene.build(r,l,li);curWord=-2;applyBg(r);
+}
+/* ---------- background video ---------- */
+const bgv=document.getElementById('bgv');let bgCur=null,vidOK=true;
+const BGMAP={poster:'poster',book:'book',neon:'neon',letters:'letters',grid:'overlay',stack:'overlay',terminal:'terminal',karaoke:'karaoke',
+  scroll:'artnone',vinyl:'artnone',chrome:'chrome',glass:'glassbg',liquid:'glassbg',holo:'holo',y2k:'y2k'};
+bgv.addEventListener('error',()=>{vidOK=false;bgCur=null;bgv.classList.remove('on','ov');document.querySelectorAll('.vb').forEach(e=>e.classList.remove('vb'))});
+function applyBg(r){
+  const name=Object.keys(S).find(k=>S[k]===scene);let key=BGMAP[name]||null;
+  if((name==='scroll'||name==='vinyl')&&src==='spotify'&&sp.art)key=null;   // album-art backdrops stay live (different per song)
+  if(!vidOK)key=null;
+  if(key&&key!=='overlay'&&r)r.classList.add('vb');
+  const o=innerWidth<innerHeight?'p':'l',id=key?key+'-'+o:null;
+  if(id===bgCur)return;bgCur=id;
+  if(!id){bgv.classList.remove('on','ov');bgv.pause();return}
+  bgv.classList.toggle('ov',key==='overlay');
+  bgv.src='bg/'+id+'.mp4';
+  bgv.addEventListener('loadedmetadata',()=>{try{bgv.currentTime=(performance.now()/1000)%(bgv.duration||12)}catch(e){}},{once:true});
+  const pl=bgv.play();if(pl&&pl.catch)pl.catch(()=>{});bgv.classList.add('on');
 }
 const DNAME={mix:'Mix',karaoke:'Karaoke',scroll:'Scroll',stack:'Stack',terminal:'Terminal',vinyl:'Vinyl',chrome:'Chrome',glass:'Glass',liquid:'Liquid',holo:'Holo',y2k:'Y2K Chrome'};
 const DLIST=Object.keys(DNAME);
