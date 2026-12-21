@@ -336,31 +336,63 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 #prog{position:fixed;left:0;bottom:0;height:3px;background:#e4ff1a;width:0;z-index:21}
 #toast{position:fixed;top:3vh;left:50%;transform:translateX(-50%);background:#111;border:1px solid #333;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;z-index:40;pointer-events:none}
 
-#setup{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(circle at 30% 20%,#2a17ff55,transparent 50%),radial-gradient(circle at 80% 90%,#ff3d8b44,transparent 50%),#08070d;padding:20px;overflow:auto}
+#setup{position:fixed;inset:0;z-index:30;overflow:auto;background:#06060a;padding:0 20px;-webkit-overflow-scrolling:touch}
 #setup.hidden{display:none}
-.panel{margin:auto;width:min(720px,100%);background:rgba(20,19,30,.85);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:26px}
-.panel h1{font-family:'Archivo Black',sans-serif;font-size:28px;line-height:1.1}
-.panel h1 span{background:#e4ff1a;color:#2a17ff;padding:0 6px}
-.panel p.sub{color:#aaa;font-size:14px;margin:8px 0 18px;line-height:1.5}
+#setup .hv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity .8s}
+#setup .hv.on{opacity:.9}
+#setup .hshade{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,6,10,.35),rgba(6,6,10,.75) 45%,rgba(6,6,10,.92))}
+.land{width:min(1080px,100%);margin:0 auto;padding:7vh 0 6vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.hero{grid-column:1/-1;padding:2vh 0 2vh}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:rgba(255,255,255,.8);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:7px 14px 7px 10px;border-radius:999px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:#e4ff1a;box-shadow:0 0 12px #e4ff1a;animation:dp 1.6s ease-in-out infinite}
+.hero h1{font-family:'Archivo Black',sans-serif;font-size:clamp(40px,7.4vw,92px);line-height:.95;letter-spacing:-.03em;margin-top:22px}
+.hero h1 em{font-style:normal;display:inline-block;background:linear-gradient(90deg,#fff 0%,#fff 48%,rgba(255,255,255,.28) 52%) 100% 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hsweep 3.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes hsweep{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+.hero p{max-width:540px;color:rgba(255,255,255,.72);font-size:17px;line-height:1.55;margin-top:16px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.bx{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:14px 24px;font:800 16px Inter,sans-serif;cursor:pointer;min-height:52px;transition:transform .2s,box-shadow .2s}
+.bx:hover{transform:translateY(-2px)}
+.bx:focus-visible,.dcard:focus-visible,.tab:focus-visible,.btns button:focus-visible{outline:2px solid #e4ff1a;outline-offset:3px}
+.b-sp{background:#1ed760;color:#06130b;box-shadow:0 10px 30px rgba(30,215,96,.3)}
+.b-demo{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.panel.card{background:rgba(16,16,24,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card h2{font-size:18px;font-weight:800}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dcard{position:relative;display:block;padding:0;border:2px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden;background:#000;cursor:pointer;transition:transform .2s,border-color .2s;text-align:left}
+.dcard img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .4s}
+.dcard:hover img{transform:scale(1.06)}
+.dcard span{position:absolute;inset:auto 0 0 0;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;flex-direction:column;color:#fff}
+.dcard b{font-size:14px;font-weight:800}.dcard i{font-style:normal;font-size:11px;color:rgba(255,255,255,.65)}
+.dcard.sel{border-color:#e4ff1a;box-shadow:0 0 0 3px rgba(228,255,26,.18)}
+.dcard.sel::after{content:'✓';position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:#e4ff1a;color:#111;font:800 13px/22px Inter;text-align:center}
+.vh{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none}
+.tabs{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.06);border-radius:12px;margin-bottom:14px}
+.tab{flex:1;border:0;border-radius:9px;padding:10px;background:transparent;color:rgba(255,255,255,.65);font:700 14px Inter,sans-serif;cursor:pointer;min-height:42px}
+.tab.on{background:rgba(255,255,255,.14);color:#fff}
+.pane{display:none}.pane.on{display:block}
 .panel label{display:block;font-size:13px;font-weight:600;color:#ddd;margin:14px 0 6px}
-.panel textarea{width:100%;height:200px;background:#0c0b12;color:#eee;border:1px solid #2a2938;border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
-.panel select{width:100%;background:#0c0b12;color:#eee;border:1px solid #2a2938;border-radius:10px;padding:9px 11px;font:14px Inter,sans-serif}
-.panel input[type=number]{width:100%;background:#0c0b12;color:#eee;border:1px solid #2a2938;border-radius:10px;padding:9px 11px;font:14px Inter,sans-serif}
+.panel textarea{width:100%;height:170px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
+.panel select,.panel input[type=number],.panel input[type=text]{width:100%;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 12px;font:14px Inter,sans-serif}
 .panel input[type=file]{color:#bbb;font-size:13px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hint{font-size:12px;color:#888;margin-top:6px;line-height:1.5}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.btns button{border:0;border-radius:10px;padding:12px 18px;font:700 14px Inter,sans-serif;cursor:pointer}
-.b1{background:#e4ff1a;color:#2a17ff}.b2{background:#ff3d8b;color:#fff}.b3{background:#2a2938;color:#ddd}
-.sp{background:#0e2416;border:1px solid #1ed76055;border-radius:14px;padding:16px;margin-bottom:8px}
+.hint{font-size:12px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.5}
+.hint a{color:#1ed760}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btns button{border:0;border-radius:12px;padding:12px 18px;font:700 14px Inter,sans-serif;cursor:pointer;min-height:46px}
+.b1{background:#e4ff1a;color:#2a17ff}.b2{background:#ff3d8b;color:#fff}.b3{background:rgba(255,255,255,.1);color:#ddd}
 .sp h2{font-size:16px;color:#1ed760}
-.panel input[type=text]{width:100%;background:#0c0b12;color:#eee;border:1px solid #2a2938;border-radius:10px;padding:9px 11px;font:14px Inter,sans-serif}
 .b4{background:#1ed760;color:#06130b}
 .inl{display:flex;gap:8px}.inl input{flex:1}
-.inl button{border:0;border-radius:10px;padding:0 14px;font:700 13px Inter,sans-serif;cursor:pointer;background:#2a2938;color:#ddd}
-#qRes button{display:block;width:100%;text-align:left;background:#14131c;border:1px solid #2a2938;color:#ddd;border-radius:8px;padding:8px 10px;margin-top:6px;font:13px Inter,sans-serif;cursor:pointer}
+.inl button{border:0;border-radius:12px;padding:0 16px;font:700 13px Inter,sans-serif;cursor:pointer;background:rgba(255,255,255,.12);color:#fff}
+#qRes button{display:block;width:100%;text-align:left;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);color:#ddd;border-radius:10px;padding:9px 11px;margin-top:6px;font:13px Inter,sans-serif;cursor:pointer}
 #qRes small{color:#888}
+.more{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.more summary{cursor:pointer;font-size:13px;font-weight:700;color:rgba(255,255,255,.75)}
+.foot{grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.45);text-align:center}
 .warn{color:#ffb347}
+@media (hover:none){.foot{display:none}}
+@media (max-width:820px){.land{grid-template-columns:1fr;padding-top:5vh}.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #nowp{position:fixed;left:2vw;bottom:2.6vh;font-size:13px;color:rgba(255,255,255,.55);z-index:19;mix-blend-mode:difference;pointer-events:none}
 code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 
@@ -427,49 +459,84 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 </div>
 
 <div id="setup">
-  <div class="panel">
-    <h1>Lyric <span>Visualizer</span></h1>
-    <p class="sub">Tempel lirik, putar lagunya, dan layar ikut "bernyanyi" kata per kata dengan 5 gaya visual yang berganti tiap baris.</p>
-
-    <div class="sp">
-      <h2>Nyambung ke Spotify</h2>
-      <div class="hint" id="spInfo">Lagu yang lagi diputar di Spotify (HP, laptop, speaker) kebaca otomatis, liriknya diambil dari lrclib.net dan sinkron sendiri. Butuh Client ID dari developer.spotify.com (akun pemilik app wajib Premium).</div>
-      <label>Client ID</label>
-      <input type="text" id="clientId" placeholder="tempel Client ID app Spotify kamu" autocomplete="off">
-      <div class="hint">Redirect URI yang harus didaftarkan di app Spotify: <code id="redir"></code> <a href="#" id="copyRedir" style="color:#1ed760">salin</a></div>
-      <div class="hint warn" id="fileWarn" style="display:none">Kamu membuka file ini langsung (file://). Spotify nggak mau redirect ke situ: buka lewat GitHub Pages atau http://127.0.0.1 (lihat petunjuk).</div>
-      <div class="btns" style="margin-top:12px">
-        <button class="b4" id="spConnect">Hubungkan Spotify</button>
-        <button class="b4" id="spStart" style="display:none">▶ Mulai mode Spotify</button>
-        <button class="b3" id="spLogout" style="display:none">Putuskan</button>
+  <video class="hv" id="heroV" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+  <div class="hshade"></div>
+  <div class="land">
+    <header class="hero">
+      <div class="brand"><span class="dot"></span>Lyric Visualizer</div>
+      <h1>Lirik yang ikut<br><em>bernyanyi.</em></h1>
+      <p>Putar lagu di Spotify, dan layar menampilkan liriknya kata per kata, sinkron otomatis, dengan 11 desain animasi.</p>
+      <div class="cta">
+        <button class="bx b-sp" id="ctaSp" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#06130b"/><path d="M6.5 9.3c3.7-1.1 7.9-.8 11 1M7.2 12.4c3.1-.9 6.5-.6 9.1.9M7.9 15.3c2.5-.7 5-.5 7.1.7" stroke="#1ed760" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span id="ctaSpTxt">Mulai dengan Spotify</span></button>
+        <button class="bx b-demo" id="ctaDemo" type="button">▶ Coba demo</button>
       </div>
-    </div>
+    </header>
 
-    <label>Desain</label>
-    <select id="dsel"><option value="mix">Mix (5 gaya bergantian)</option><option value="karaoke">Karaoke</option><option value="scroll">Scroll</option><option value="stack">Stack</option><option value="terminal">Terminal</option><option value="vinyl">Vinyl</option><option value="chrome">Chrome</option><option value="glass">Glass</option><option value="liquid">Liquid</option><option value="holo">Holo</option><option value="y2k">Y2K Chrome</option></select>
+    <section class="panel card">
+      <div class="shead"><h2>Pilih desain</h2><span class="hint" id="dName"></span></div>
+      <div class="dgrid">
+      <button class="dcard" data-d="mix" type="button"><img src="thumbs/mix.webp" alt="" loading="lazy" width="480" height="270"><span><b>Mix</b><i>5 gaya bergantian</i></span></button>
+      <button class="dcard" data-d="karaoke" type="button"><img src="thumbs/karaoke.webp" alt="" loading="lazy" width="480" height="270"><span><b>Karaoke</b><i>Bola memantul</i></span></button>
+      <button class="dcard" data-d="scroll" type="button"><img src="thumbs/scroll.webp" alt="" loading="lazy" width="480" height="270"><span><b>Scroll</b><i>Ala Apple Music</i></span></button>
+      <button class="dcard" data-d="glass" type="button"><img src="thumbs/glass.webp" alt="" loading="lazy" width="480" height="270"><span><b>Glass</b><i>Liquid glass</i></span></button>
+      <button class="dcard" data-d="vinyl" type="button"><img src="thumbs/vinyl.webp" alt="" loading="lazy" width="480" height="270"><span><b>Vinyl</b><i>Piringan & cover</i></span></button>
+      <button class="dcard" data-d="chrome" type="button"><img src="thumbs/chrome.webp" alt="" loading="lazy" width="480" height="270"><span><b>Chrome</b><i>Logam menggembung</i></span></button>
+      <button class="dcard" data-d="liquid" type="button"><img src="thumbs/liquid.webp" alt="" loading="lazy" width="480" height="270"><span><b>Liquid</b><i>Gelembung & riak</i></span></button>
+      <button class="dcard" data-d="holo" type="button"><img src="thumbs/holo.webp" alt="" loading="lazy" width="480" height="270"><span><b>Holo</b><i>Hologram</i></span></button>
+      <button class="dcard" data-d="y2k" type="button"><img src="thumbs/y2k.webp" alt="" loading="lazy" width="480" height="270"><span><b>Y2K Chrome</b><i>Langit & bintang</i></span></button>
+      <button class="dcard" data-d="stack" type="button"><img src="thumbs/stack.webp" alt="" loading="lazy" width="480" height="270"><span><b>Stack</b><i>Kata bertumpuk</i></span></button>
+      <button class="dcard" data-d="terminal" type="button"><img src="thumbs/terminal.webp" alt="" loading="lazy" width="480" height="270"><span><b>Terminal</b><i>Layar hacker</i></span></button>
+      </div>
+      <select id="dsel" class="vh" aria-label="Desain"><option value="mix">Mix (5 gaya bergantian)</option><option value="karaoke">Karaoke</option><option value="scroll">Scroll</option><option value="stack">Stack</option><option value="terminal">Terminal</option><option value="vinyl">Vinyl</option><option value="chrome">Chrome</option><option value="glass">Glass</option><option value="liquid">Liquid</option><option value="holo">Holo</option><option value="y2k">Y2K Chrome</option></select>
+    </section>
 
-    <label>Lirik</label>
-    <textarea id="lyrics" spellcheck="false"></textarea>
-    <div class="hint">Format LRC <code>[01:23.45] baris lirik</code> paling pas (cari file .lrc lagumu, misalnya di lrclib.net). Tanpa timestamp juga bisa: pakai <b>Mode Tap</b> atau durasi per baris di bawah.</div>
-    <label>Cari lirik otomatis (lrclib.net)</label>
-    <div class="inl"><input type="text" id="q" placeholder="judul lagu + artis"><button id="qBtn">Cari</button></div>
-    <div id="qRes"></div>
+    <section class="panel card">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-t="sp" type="button" role="tab">Spotify</button>
+        <button class="tab" data-t="mn" type="button" role="tab">Lirik manual</button>
+      </div>
 
-    <label>File audio (opsional)</label>
-    <input type="file" id="audioFile" accept="audio/*">
-    <div class="hint">Kosongkan kalau lagunya diputar dari Spotify/HP lain: tekan Mulai tepat saat lagu mulai, visualizer pakai timer sendiri.</div>
+      <div class="pane on" data-p="sp">
+        <div class="sp">
+          <div class="hint" id="spInfo">Lagu yang lagi diputar di Spotify (HP, laptop, speaker) kebaca otomatis, liriknya diambil dari lrclib.net dan sinkron sendiri. Butuh Client ID dari developer.spotify.com (akun pemilik app wajib Premium).</div>
+          <label for="clientId">Client ID</label>
+          <input type="text" id="clientId" placeholder="tempel Client ID app Spotify kamu" autocomplete="off">
+          <div class="hint">Redirect URI di app Spotify: <code id="redir"></code> <a href="#" id="copyRedir">salin</a></div>
+          <div class="hint warn" id="fileWarn" style="display:none">Kamu membuka file ini langsung (file://). Spotify nggak mau redirect ke situ: buka lewat GitHub Pages atau http://127.0.0.1.</div>
+          <div class="btns">
+            <button class="b4" id="spConnect" type="button">Hubungkan Spotify</button>
+            <button class="b4" id="spStart" type="button" style="display:none">▶ Mulai mode Spotify</button>
+            <button class="b3" id="spLogout" type="button" style="display:none">Putuskan</button>
+          </div>
+        </div>
+      </div>
 
-    <div class="row2">
-      <div><label>Detik per baris (lirik tanpa timestamp)</label><input type="number" id="spl" value="3" min="0.5" step="0.1"></div>
-      <div><label>Offset lirik (detik, + = lirik lebih lambat)</label><input type="number" id="offset" value="0" step="0.1"></div>
-    </div>
+      <div class="pane" data-p="mn">
+        <label>Cari lirik otomatis</label>
+        <div class="inl"><input type="text" id="q" placeholder="judul lagu + artis"><button id="qBtn" type="button">Cari</button></div>
+        <div id="qRes"></div>
+        <label for="lyrics">Lirik</label>
+        <textarea id="lyrics" spellcheck="false"></textarea>
+        <div class="hint">Format LRC <code>[01:23.45] baris lirik</code> paling pas. Tanpa timestamp: pakai <b>Mode Tap</b> atau atur detik per baris.</div>
+        <details class="more">
+          <summary>Pengaturan lanjutan</summary>
+          <label for="audioFile">File audio (opsional)</label>
+          <input type="file" id="audioFile" accept="audio/*">
+          <div class="hint">Kosongkan kalau lagunya diputar dari Spotify/HP lain: tekan Mulai tepat saat lagu mulai.</div>
+          <div class="row2">
+            <div><label for="spl">Detik per baris</label><input type="number" id="spl" value="3" min="0.5" step="0.1"></div>
+            <div><label for="offset">Offset lirik (detik)</label><input type="number" id="offset" value="0" step="0.1"></div>
+          </div>
+        </details>
+        <div class="btns">
+          <button class="b1" id="sStart" type="button">▶ Mulai</button>
+          <button class="b2" id="sTap" type="button">Mode Tap</button>
+          <button class="b3" id="sDemo" type="button">Isi lirik demo</button>
+        </div>
+      </div>
+    </section>
 
-    <div class="btns">
-      <button class="b1" id="sStart">▶ Mulai</button>
-      <button class="b2" id="sTap">Mode Tap (sync manual)</button>
-      <button class="b3" id="sDemo">Isi lirik demo</button>
-    </div>
-    <div class="hint" style="margin-top:12px">Shortcut: <code>Space</code> play/pause (atau tap di Mode Tap) · <code>F</code> fullscreen · <code>←</code>/<code>→</code> mundur/maju 5 detik.</div>
+    <footer class="foot">Shortcut: <code>Space</code> play/pause · <code>D</code> ganti desain · <code>[</code> <code>]</code> geser sinkron · <code>F</code> fullscreen</footer>
   </div>
 </div>
 
@@ -863,7 +930,7 @@ function applyBg(r){
 }
 const DNAME={mix:'Mix',karaoke:'Karaoke',scroll:'Scroll',stack:'Stack',terminal:'Terminal',vinyl:'Vinyl',chrome:'Chrome',glass:'Glass',liquid:'Liquid',holo:'Holo',y2k:'Y2K Chrome'};
 const DLIST=Object.keys(DNAME);
-function applyDesign(d,quiet){design=DNAME[d]?d:'mix';store.set('design',design);$('#dsel').value=design;$('#dsel2').value=design;
+function applyDesign(d,quiet){design=DNAME[d]?d:'mix';store.set('design',design);$('#dsel').value=design;$('#dsel2').value=design;landSync();
   assignScenes(lines);stage.innerHTML='';scene=null;curLine=-2;if(!quiet)toast('Desain: '+DNAME[design])}
 function nudge(d){offset=Math.round((offset+d)*10)/10;$('#offset').value=offset;store.set('offset',String(offset));curLine=-2;
   toast(`Offset ${offset>0?'+':''}${offset.toFixed(1)} dtk (${d<0?'lirik dimajukan':'lirik dimundurkan'})`)}
@@ -958,7 +1025,7 @@ addEventListener('keydown',e=>{
   else if(mode!=='tap'&&e.key==='ArrowLeft')seek(rawNow()-5);
   showBar();
 });
-addEventListener('resize',()=>{curLine=-2;['scroll','karaoke','glass'].forEach(k=>{if(S[k])S[k].cur=-9})});
+addEventListener('resize',()=>{landSync();curLine=-2;['scroll','karaoke','glass'].forEach(k=>{if(S[k])S[k].cur=-9})});
 $('#dsel').onchange=e=>applyDesign(e.target.value,true);
 $('#dsel2').onchange=e=>{applyDesign(e.target.value);e.target.blur()};
 $('#bSm').onclick=()=>nudge(-.1);
@@ -1065,7 +1132,7 @@ async function spStart(){
   await document.fonts.ready;$('#setup').classList.add('hidden');showBar();
   if(!sp.polling){sp.polling=true;poll()}
 }
-function refreshSpButtons(){const on=!!tok;$('#spConnect').style.display=on?'none':'';$('#spStart').style.display=on?'':'none';$('#spLogout').style.display=on?'':'none'}
+function refreshSpButtons(){const on=!!tok;if(typeof ctaLabel==='function')ctaLabel();$('#spConnect').style.display=on?'none':'';$('#spStart').style.display=on?'':'none';$('#spLogout').style.display=on?'':'none'}
 $('#spConnect').onclick=spLogin;
 $('#spStart').onclick=spStart;
 $('#spLogout').onclick=()=>{tok=null;store.set('sp_tok',null);src='timer';refreshSpButtons();toast('Spotify diputus')};
@@ -1084,6 +1151,23 @@ if(location.protocol==='file:')$('#fileWarn').style.display='';
   refreshSpButtons();
 })();
 
+/* ---------- landing page ---------- */
+function landSync(){
+  document.querySelectorAll('.dcard').forEach(c=>c.classList.toggle('sel',c.dataset.d===design));
+  const dn=$('#dName');if(dn)dn.textContent=DNAME[design]||'';
+  const hv=$('#heroV');if(!hv)return;
+  const key=BGMAP[design==='mix'?'poster':design],o=innerWidth<innerHeight?'p':'l',u='bg/'+key+'-'+o+'.mp4';
+  if(!hv.src.endsWith(u)){hv.classList.remove('on');hv.src=u;const pl=hv.play();if(pl&&pl.catch)pl.catch(()=>{})}
+}
+$('#heroV').addEventListener('playing',e=>e.target.classList.add('on'));
+$('#heroV').addEventListener('error',e=>e.target.classList.remove('on'));
+document.querySelectorAll('.dcard').forEach(c=>c.onclick=()=>applyDesign(c.dataset.d,true));
+function showTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+$('#ctaDemo').onclick=()=>{$('#lyrics').value=DEMO;start(false)};
+$('#ctaSp').onclick=()=>{if(tok){spStart();return}showTab('sp');const c=$('#clientId');
+  if(c.value.trim())spLogin();else{c.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>c.focus(),350);toast('Tempel Client ID Spotify kamu dulu')}};
+function ctaLabel(){$('#ctaSpTxt').textContent=tok?'Mulai mode Spotify':'Mulai dengan Spotify'}
 $('#offset').value=store.get('offset')||'0';
 $('#offset').onchange=e=>store.set('offset',e.target.value);
 applyDesign(store.get('design')||'mix',true);
