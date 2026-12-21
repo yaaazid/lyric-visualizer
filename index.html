@@ -437,6 +437,22 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
   .chrome .ln{bottom:16vh}
   .liquid.rp .chips{gap:1.6vh 2.4vw}
 }
+
+/* ===== phones: keep line changes on the compositor (no blur / colour / shadow animation) ===== */
+@keyframes sceneInM{from{opacity:0}to{opacity:1}}
+@keyframes cuInM{from{transform:translate3d(0,80%,0) scale(.5);opacity:.35}}
+@keyframes pvInM{from{transform:translate3d(0,140%,0) scale(1.6);opacity:.9}}
+@keyframes nxInM{from{transform:translate3d(0,80%,0);opacity:0}}
+.mob .scene{animation-name:sceneInM}
+.mob .scene.glass,.mob .scene.karaoke,.mob .scene.vinyl,.mob .scene.liquid.rp{animation:none}
+.mob .c3 .cu,.mob .vinyl .txt .vl,.mob .karaoke .kline{animation-name:cuInM}
+.mob .c3 .pv,.mob .vinyl .vp,.mob .karaoke .kprev{animation-name:pvInM}
+.mob .c3 .nx,.mob .vinyl .vn,.mob .karaoke .knext{animation-name:nxInM}
+.mob .c3 .pv,.mob .c3 .nx,.mob .vinyl .vp,.mob .vinyl .vn{filter:none}
+.mob .c3 .pv,.mob .c3 .cu,.mob .c3 .nx,.mob .karaoke .kprev,.mob .karaoke .kline,.mob .karaoke .knext,.mob .vinyl .vp,.mob .vinyl .vl,.mob .vinyl .vn{will-change:transform,opacity;backface-visibility:hidden}
+.mob .scroll .sl{filter:none!important;transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .7s ease}
+.mob .scroll .sl.act .sw.on,.mob .c3 .cu .sw.on,.mob .vinyl .vl .sw.on{filter:none}
+.mob .scroll .sw,.mob .c3 .cu .sw,.mob .vinyl .vl .sw{transition:--p .09s linear,transform .6s cubic-bezier(.22,1,.36,1)}
 </style>
 </head>
 <body>
@@ -542,6 +558,7 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 
 <script>
 const $=s=>document.querySelector(s);
+document.documentElement.classList.toggle('mob',matchMedia('(hover:none)').matches||Math.min(innerWidth,innerHeight)<600);
 const stage=$('#stage');
 const DEMO=`[00:01.00] Lampu kamar redup malam ini
 [00:04.20] Cuma aku dan lagu favorit
@@ -628,7 +645,8 @@ function assignScenes(ls){
 /* ---------- helpers ---------- */
 function fit(el,maxW,maxH,start){
   let s=start;el.style.fontSize=s+'px';
-  for(let i=0;i<14&&(el.scrollWidth>maxW+2||el.scrollHeight>maxH+2);i++){s*=.88;el.style.fontSize=s+'px'}
+  for(let i=0;i<6;i++){const sw=el.scrollWidth,sh=el.scrollHeight;if(sw<=maxW+2&&sh<=maxH+2)break;
+    const rw=maxW/sw,rh=maxH/sh;s*=Math.max(.5,Math.min(rw,rh<1?Math.sqrt(rh):1)*.97);el.style.fontSize=s+'px'}
   return s;
 }
 function repop(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
@@ -725,7 +743,7 @@ S.scroll={persistent:true,
       x.classList.toggle('act',on);
       x.style.transitionDelay=(d>=-1?Math.min(8,d+1)*60:0)+'ms';
       x.style.transform=`translateY(${off}px) scale(${on?1:.965})`;
-      x.style.filter=on?'none':`blur(${Math.min(5,.5+ad*1.1).toFixed(1)}px)`;
+      if(!MOBILE)x.style.filter=on?'none':`blur(${Math.min(5,.5+ad*1.1).toFixed(1)}px)`;
       x.style.opacity=on?1:Math.max(.16,.62-ad*.1);
       if(k>li)this.sws[k].forEach(s=>s.style.setProperty('--p','-20%'));
       if(!on)this.sws[k].forEach(s=>s.classList.remove('on'));
@@ -798,7 +816,7 @@ S.chrome={build(r,l){r.className='scene chrome';
     const wr=r.querySelector('.wr'),cv=r.querySelector('.w'),w2=r.querySelector('.w2'),ctx=cv.getContext('2d');
     if(wi<0){cv.width=cv.height=1;w2.style.width=w2.style.height='0';return}
     // render the chrome word ONCE into a canvas (the SVG filter is heavy; running it per frame stalls big screens)
-    const txt=l.words[wi].w,dpr=Math.min(devicePixelRatio||1,1.5),font=fs=>`${fs}px "Archivo Black",sans-serif`;
+    const txt=l.words[wi].w,dpr=MOBILE?1:Math.min(devicePixelRatio||1,1.5),font=fs=>`${fs}px "Archivo Black",sans-serif`;
     let fs=innerHeight*.26;ctx.font=font(fs);if('letterSpacing' in ctx)ctx.letterSpacing=(fs*.03)+'px';
     let tw=ctx.measureText(txt).width;const maxW=innerWidth*.8;if(tw>maxW){fs*=maxW/tw;tw=maxW}
     const pad=fs*.3,W=Math.ceil(tw+pad*2),H=Math.ceil(fs*1.5);
