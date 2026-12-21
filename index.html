@@ -142,7 +142,11 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 @keyframes vwIn{from{opacity:0;transform:translateY(.22em) scale(.94);filter:blur(14px)}}
 .vinyl .vwr .vw.out{animation:vwOut .45s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes vwOut{to{opacity:0;transform:translateY(-.18em) scale(1.04);filter:blur(14px)}}
-.vinyl .vl{animation:vlIn .85s cubic-bezier(.22,1,.36,1) both}
+.vinyl .txt{display:flex;flex-direction:column;gap:3vh}
+.vinyl .vp,.vinyl .vn{font-weight:800;font-size:min(2vw,3.2vh);line-height:1.25;color:rgba(255,255,255,.32);filter:blur(1.2px);transform-origin:left center;min-height:1.25em}
+.vinyl .vp{animation:pvIn .85s cubic-bezier(.22,1,.36,1) both}
+.vinyl .vn{animation:nxIn .9s .1s cubic-bezier(.22,1,.36,1) both}
+.vinyl .txt .vl{margin-top:0;line-height:1.12;letter-spacing:-.015em;color:#fff;transform-origin:left center;animation:cuIn .85s cubic-bezier(.22,1,.36,1) both}
 @keyframes vlIn{from{opacity:0;transform:translateY(40%);filter:blur(6px)}}
 .vinyl .vl .sw{--p:-20%;display:inline-block;color:transparent;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.3) calc(var(--p) + 20%));-webkit-background-clip:text;background-clip:text;
   transition:--p .09s linear,transform .6s cubic-bezier(.22,1,.36,1),filter .5s}
@@ -581,15 +585,12 @@ S.terminal={build(r,l,li){r.className='scene terminal';const hist=[];
   tick(r,el,l,t){const n=typed(l,t,this.cum,this.total);if(n===this.n)return;this.n=n;
     r.querySelector('.cur').innerHTML=esc(this.txt.slice(0,n))+'<span class="blk"></span>'}};
 
-S.vinyl={build(r,l){r.className='scene vinyl';const art=src==='spotify'&&sp.art;
-    r.innerHTML=`<div class="amb${art?'':' none'}">${[38,52,30].map(d=>`<i style="animation-delay:${ph(d)}"></i>`).join('')}</div><div class="rec"><div class="disc"><div class="lab"></div></div><div class="shine"></div></div><div class="txt"><div class="vwr"></div><div class="vl">${l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' ')}</div></div>`;
+S.vinyl={build(r,l,li){r.className='scene vinyl';const art=src==='spotify'&&sp.art;
+    r.innerHTML=`<div class="amb${art?'':' none'}">${[38,52,30].map(d=>`<i style="animation-delay:${ph(d)}"></i>`).join('')}</div><div class="rec"><div class="disc"><div class="lab"></div></div><div class="shine"></div></div><div class="txt"><div class="vp">${esc(nearText(li,-1))||'&nbsp;'}</div><div class="vl">${l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' ')}</div><div class="vn">${esc(nearText(li,1))||'&nbsp;'}</div></div>`;
     if(art){r.querySelectorAll('.amb i').forEach(x=>x.style.backgroundImage=cssUrl(art));r.querySelector('.lab').style.backgroundImage=cssUrl(art)}
-    r.querySelector('.vwr').style.height=(innerHeight*.24)+'px';this.ws=[...r.querySelectorAll('.vl .sw')];this.last=[]},
-  word(r,l,wi){const wr=r.querySelector('.vwr'),tx=r.querySelector('.txt');
-    wr.querySelectorAll('.vw:not(.out)').forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),480)});
-    this.ws.forEach((x,k)=>x.classList.toggle('on',k===wi));
-    if(wi<0)return;const w=document.createElement('div');w.className='vw';w.textContent=l.words[wi].w;wr.appendChild(w);
-    fit(w,tx.clientWidth,innerHeight*.24,innerHeight*.2)},
+    const tx=r.querySelector('.txt');fit(r.querySelector('.vl'),tx.clientWidth,innerHeight*.34,Math.min(innerWidth*.042,innerHeight*.075));
+    this.ws=[...r.querySelectorAll('.vl .sw')];this.last=[]},
+  word(r,l,wi){this.ws.forEach((x,k)=>x.classList.toggle('on',k===wi))},
   tick(r,el,l,t){const d=r.querySelector('.disc');if(d)d.style.transform=`rotate(${t*198}deg)`;
     l.words.forEach((w,k)=>{const x=this.ws[k];if(!x)return;const nx=k+1<l.words.length?l.words[k+1].t:Math.min(l.end,w.t+1);
       const q=Math.max(0,Math.min(1,(t-w.t)/Math.min(1.1,Math.max(.12,nx-w.t))));const v=(-20+q*120).toFixed(1)+'%';
