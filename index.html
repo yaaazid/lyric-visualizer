@@ -2,7 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Lyric Visualizer</title>
 <meta name="claude:search" content="A kinetic lyric visualizer that shows song lyrics word by word in full screen while music plays. Paste LRC or plain lyrics, optionally load an audio file, or tap along to sync manually. Scenes rotate between a big yellow poster card on blue, a highlighted book page, a neon smear on dark gradients, a repeating word grid, and a typewriter. Similar to karaoke screens and lyric video templates.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo-black/index.css">
@@ -328,6 +330,48 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .warn{color:#ffb347}
 #nowp{position:fixed;left:2vw;bottom:2.6vh;font-size:13px;color:rgba(255,255,255,.55);z-index:19;mix-blend-mode:difference;pointer-events:none}
 code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
+
+/* ===== mobile & touch ===== */
+#bar{bottom:calc(2.2vh + env(safe-area-inset-bottom));max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+#bar button,#bar select{flex:none}
+#setup{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+@media (hover:none),(max-width:700px){
+  #bar{gap:4px;padding:5px;border-radius:14px;flex-wrap:wrap;justify-content:center;width:max-content;overflow:visible}
+  #bar select{max-width:58vw}
+  #bar button{padding:10px 11px;font-size:14px;min-height:42px}
+  #bar select{font-size:16px;min-height:42px}
+  .panel textarea,.panel input,.panel select{font-size:16px}
+  .btns button{flex:1 1 auto;min-height:46px}
+  #nowp{bottom:auto;top:calc(12px + env(safe-area-inset-top));left:14px;right:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:600px){
+  .panel{padding:18px;border-radius:16px}
+  .panel h1{font-size:24px}
+  .row2{grid-template-columns:1fr}
+  .panel textarea{height:170px}
+}
+/* readable minimum sizes on small / portrait screens */
+.scroll .sl{font-size:clamp(22px,4.4vw,6.4vh)}
+.terminal .scr{font-size:clamp(12px,2.6vw,3.8vh)}
+.chrome .ln,.holo .ln{font-size:clamp(15px,3vw,4.4vh)}
+.y2k .pill{font-size:clamp(13px,2.4vw,3.4vh)}
+.neon .line{font-size:clamp(16px,4.6vw,6vh)}
+.karaoke .kprev,.karaoke .knext{font-size:clamp(14px,3.2vw,4.2vh)}
+.c3 .pv,.c3 .nx{font-size:clamp(14px,2.3vw,3.6vh)}
+.vinyl .vp,.vinyl .vn{font-size:clamp(14px,2vw,3.2vh)}
+@media (max-aspect-ratio:1/1){
+  .glass .card.lg.c3{width:90vw;height:min(52vh,520px);padding:0 6vw;border-radius:36px;margin-top:6vh}
+  .glass .pill{width:min(86vw,440px);top:calc(4vh + env(safe-area-inset-top))}
+  .vinyl{gap:5vh}
+  .vinyl .txt{text-align:center}
+  .vinyl .vp,.vinyl .vn,.vinyl .txt .vl{transform-origin:center}
+  .stack{padding:0 6vw}
+  .terminal{padding:10vh 6vw}
+  .chrome .wr{margin-top:-8vh}
+  .chrome .ln{bottom:16vh}
+  .liquid.rp .chips{gap:1.6vh 2.4vw}
+}
 </style>
 </head>
 <body>
@@ -589,7 +633,7 @@ S.terminal={build(r,l,li){r.className='scene terminal';const hist=[];
 S.vinyl={build(r,l,li){r.className='scene vinyl';const art=src==='spotify'&&sp.art;
     r.innerHTML=`<div class="amb${art?'':' none'}">${[38,52,30].map(d=>`<i style="animation-delay:${ph(d)}"></i>`).join('')}</div><div class="rec"><div class="disc"><div class="lab"></div></div><div class="shine"></div></div><div class="txt"><div class="vp">${esc(nearText(li,-1))||'&nbsp;'}</div><div class="vl">${l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' ')}</div><div class="vn">${esc(nearText(li,1))||'&nbsp;'}</div></div>`;
     if(art){r.querySelectorAll('.amb i').forEach(x=>x.style.backgroundImage=cssUrl(art));r.querySelector('.lab').style.backgroundImage=cssUrl(art)}
-    const tx=r.querySelector('.txt');fit(r.querySelector('.vl'),tx.clientWidth,innerHeight*.34,Math.min(innerWidth*.042,innerHeight*.075));
+    const tx=r.querySelector('.txt');fit(r.querySelector('.vl'),tx.clientWidth,innerHeight*.34,innerWidth<innerHeight?innerWidth*.085:Math.min(innerWidth*.042,innerHeight*.075));
     this.ws=[...r.querySelectorAll('.vl .sw')];this.last=[]},
   word(r,l,wi){this.ws.forEach((x,k)=>x.classList.toggle('on',k===wi))},
   tick(r,el,l,t){const d=r.querySelector('.disc');if(d)d.style.transform=`rotate(${t*198}deg)`;
@@ -806,7 +850,15 @@ $('#bPlay').onclick=()=>playing?pause():play();
 $('#bRestart').onclick=()=>{if(mode==='tap'){lines.forEach(l=>{l.t=1e9;l.words=[];delete l.end});tapIdx=-1;$('#bCopy').style.display='none'}seek(0);if(!playing)play()};
 $('#bTap').onclick=tap;
 $('#bCopy').onclick=exportLRC;
-$('#bFull').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('#bFull').style.display='none';
+$('#bFull').onclick=()=>{const d=document,e=d.documentElement;
+  if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+  else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const p=f.call(e);p&&p.catch&&p.catch(()=>{})}}};
+/* keep the phone screen awake while the visualizer runs */
+let wakeLock=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&!wakeLock&&document.visibilityState==='visible'){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#setup').classList.contains('hidden'))keepAwake()});
+['#sStart','#sTap','#spStart'].forEach(id=>$(id).addEventListener('click',keepAwake));
 $('#bEdit').onclick=()=>{if(src!=='spotify')pause();$('#setup').classList.remove('hidden')};
 stage.onclick=()=>{if(mode==='tap')tap()};
 
@@ -923,6 +975,7 @@ async function loadTrack(it){
 }
 function setSpUI(on){$('#bPlay').style.display=on?'none':'';$('#bRestart').style.display=on?'none':'';$('#bTap').style.display='none'}
 async function spStart(){
+  keepAwake();
   offset=+$('#offset').value||0;mode='timed';src='spotify';
   if(audio){audio.pause();audio=null}
   setSpUI(true);$('#bCopy').style.display='none';
