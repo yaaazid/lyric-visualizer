@@ -126,6 +126,27 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .vinyl .vw{font-family:'Archivo Black',sans-serif;line-height:1;white-space:nowrap}
 .vinyl .vl{margin-top:3vh;font-weight:800;font-size:min(2.4vw,3.6vh);line-height:1.35;color:rgba(255,255,255,.3)}
 .vinyl .vl span.on{color:#ff7ac4}.vinyl .vl span.cur{color:#fff}
+.scene.vinyl{animation:none}
+.vinyl .amb{position:absolute;inset:0;overflow:hidden;background:#0c0a10}
+.vinyl .amb i{position:absolute;left:50%;top:50%;width:95vmax;height:95vmax;margin:-47.5vmax 0 0 -47.5vmax;border-radius:50%;background-size:cover;background-position:center;filter:blur(70px) saturate(1.8);animation:ambr linear infinite}
+.vinyl .amb i:nth-child(1){animation-duration:38s;transform-origin:35% 40%;opacity:.8}
+.vinyl .amb i:nth-child(2){animation-duration:52s;animation-direction:reverse;transform-origin:65% 60%;opacity:.55;mix-blend-mode:screen;width:75vmax;height:75vmax;margin:-37.5vmax 0 0 -37.5vmax}
+.vinyl .amb i:nth-child(3){animation-duration:30s;transform-origin:50% 15%;opacity:.5;mix-blend-mode:overlay;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax}
+.vinyl .amb.none i:nth-child(1){background:radial-gradient(circle,#ff3d8b,transparent 65%)}
+.vinyl .amb.none i:nth-child(2){background:radial-gradient(circle,#2a17ff,transparent 65%)}
+.vinyl .amb.none i:nth-child(3){background:radial-gradient(circle,#1ed7c0,transparent 65%)}
+.vinyl .amb::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(0,0,0,.1),rgba(0,0,0,.45))}
+@keyframes ambr{to{transform:rotate(360deg)}}
+.vinyl .vwr{display:grid;align-items:end}
+.vinyl .vwr .vw{grid-area:1/1;animation:vwIn .65s cubic-bezier(.22,1,.36,1) both;text-shadow:0 6px 40px rgba(0,0,0,.25)}
+@keyframes vwIn{from{opacity:0;transform:translateY(.22em) scale(.94);filter:blur(14px)}}
+.vinyl .vwr .vw.out{animation:vwOut .45s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes vwOut{to{opacity:0;transform:translateY(-.18em) scale(1.04);filter:blur(14px)}}
+.vinyl .vl{animation:vlIn .85s cubic-bezier(.22,1,.36,1) both}
+@keyframes vlIn{from{opacity:0;transform:translateY(40%);filter:blur(6px)}}
+.vinyl .vl .sw{--p:-20%;display:inline-block;color:transparent;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.3) calc(var(--p) + 20%));-webkit-background-clip:text;background-clip:text;
+  transition:--p .09s linear,transform .6s cubic-bezier(.22,1,.36,1),filter .5s}
+.vinyl .vl .sw.on{color:transparent;transform:translateY(-.05em);filter:drop-shadow(0 0 .22em rgba(255,255,255,.4))}
 @media (max-aspect-ratio:1/1){.vinyl{flex-direction:column;justify-content:center;text-align:center}.vinyl .rec{width:62vw}.vinyl .txt{flex:none;width:86vw}}
 
 /* ===== glass & chrome family ===== */
@@ -561,12 +582,18 @@ S.terminal={build(r,l,li){r.className='scene terminal';const hist=[];
     r.querySelector('.cur').innerHTML=esc(this.txt.slice(0,n))+'<span class="blk"></span>'}};
 
 S.vinyl={build(r,l){r.className='scene vinyl';const art=src==='spotify'&&sp.art;
-    r.innerHTML=`<div class="art${art?'':' none'}"></div><div class="rec"><div class="disc"><div class="lab"></div></div><div class="shine"></div></div><div class="txt"><div class="vw"></div><div class="vl">${l.words.map(w=>`<span>${esc(w.w)}</span>`).join(' ')}</div></div>`;
-    if(art){r.querySelector('.art').style.backgroundImage=cssUrl(art);r.querySelector('.lab').style.backgroundImage=cssUrl(art)}},
-  word(r,l,wi){const w=r.querySelector('.vw'),tx=r.querySelector('.txt');w.textContent=wi>=0?l.words[wi].w:'';
-    fit(w,tx.clientWidth,innerHeight*.24,innerHeight*.2);repop(w);
-    r.querySelectorAll('.vl span').forEach((s,k)=>{s.classList.toggle('on',k<wi);s.classList.toggle('cur',k===wi)})},
-  tick(r,el,l,t){const d=r.querySelector('.disc');if(d)d.style.transform=`rotate(${t*198}deg)`}};
+    r.innerHTML=`<div class="amb${art?'':' none'}">${[38,52,30].map(d=>`<i style="animation-delay:${ph(d)}"></i>`).join('')}</div><div class="rec"><div class="disc"><div class="lab"></div></div><div class="shine"></div></div><div class="txt"><div class="vwr"></div><div class="vl">${l.words.map(w=>`<span class="sw">${esc(w.w)}</span>`).join(' ')}</div></div>`;
+    if(art){r.querySelectorAll('.amb i').forEach(x=>x.style.backgroundImage=cssUrl(art));r.querySelector('.lab').style.backgroundImage=cssUrl(art)}
+    r.querySelector('.vwr').style.height=(innerHeight*.24)+'px';this.ws=[...r.querySelectorAll('.vl .sw')];this.last=[]},
+  word(r,l,wi){const wr=r.querySelector('.vwr'),tx=r.querySelector('.txt');
+    wr.querySelectorAll('.vw:not(.out)').forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),480)});
+    this.ws.forEach((x,k)=>x.classList.toggle('on',k===wi));
+    if(wi<0)return;const w=document.createElement('div');w.className='vw';w.textContent=l.words[wi].w;wr.appendChild(w);
+    fit(w,tx.clientWidth,innerHeight*.24,innerHeight*.2)},
+  tick(r,el,l,t){const d=r.querySelector('.disc');if(d)d.style.transform=`rotate(${t*198}deg)`;
+    l.words.forEach((w,k)=>{const x=this.ws[k];if(!x)return;const nx=k+1<l.words.length?l.words[k+1].t:Math.min(l.end,w.t+1);
+      const q=Math.max(0,Math.min(1,(t-w.t)/Math.min(1.1,Math.max(.12,nx-w.t))));const v=(-20+q*120).toFixed(1)+'%';
+      if(this.last[k]!==v){this.last[k]=v;x.style.setProperty('--p',v)}})}};
 
 const gbg=()=>{const a=src==='spotify'&&sp.art;return `<div class="gb${a?' art':''}">${a?'<div class="ga"></div>':''}<i></i><i></i><i></i><i></i></div>`};
 function setArt(r){const a=src==='spotify'&&sp.art,g=r.querySelector('.ga');if(a&&g)g.style.backgroundImage=cssUrl(a)}
