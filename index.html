@@ -359,6 +359,12 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .dp-c:focus-visible{outline:2px solid #e4ff1a;outline-offset:3px;border-radius:12px}
 @media (max-width:760px){.dp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#dpop{padding:12px;border-radius:22px}}
 .mp-des.on{background:rgba(255,255,255,.22)}
+#dpop{max-height:calc(100dvh - 140px);overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#dpop::-webkit-scrollbar{display:none}
+.dp-tools{display:none;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.dp-lbl{flex:1;font-size:13px;font-weight:600;color:rgba(255,255,255,.75)}
+.dp-tools .mp-sync button{color:#fff;cursor:pointer}
+@media (max-height:520px){.dp-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#dpop{width:min(760px,calc(100vw - 16px));padding:10px}.dp-head{padding-bottom:8px}}
 #bar button{font-family:Inter,sans-serif;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mp-art{width:48px;height:48px;border-radius:9px;flex:none;background:linear-gradient(135deg,#ff3d8b,#2a17ff) center/cover;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(255,255,255,.15)}
 .mp-info{min-width:0}
@@ -387,11 +393,12 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .mp-sync span{min-width:36px;text-align:center;color:rgba(255,255,255,.75)}
 #bar button:focus-visible,.mp-des:focus-within{outline:2px solid #e4ff1a;outline-offset:2px}
 @media (max-width:760px){
-  #bar{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art info" "mid mid" "right right";gap:10px;padding:12px;border-radius:24px;width:calc(100vw - 16px);bottom:calc(8px + env(safe-area-inset-bottom))}
-  .mp-art{grid-area:art;width:46px;height:46px}.mp-info{grid-area:info}.mp-mid{grid-area:mid;flex-direction:row-reverse;gap:8px}
-  .mp-right{grid-area:right;justify-content:space-between;gap:6px}
-  .mp-des{padding:0 12px}.mp-des span{max-width:28vw;overflow:hidden;text-overflow:ellipsis}
-  .mp-sync button{width:30px}.mp-sync span{min-width:30px;font-size:11px}
+  #bar{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"art info right" "mid mid mid";gap:8px 10px;padding:10px 10px 8px;border-radius:22px;width:calc(100vw - 16px);bottom:calc(8px + env(safe-area-inset-bottom))}
+  .mp-art{grid-area:art;width:44px;height:44px}.mp-info{grid-area:info}.mp-right{grid-area:right;gap:2px}.mp-mid{grid-area:mid;flex-direction:row-reverse;gap:6px}
+  .mp-des span,.mp-right .mp-sync,#bFull{display:none}
+  .mp-des{width:40px;height:40px;padding:0;justify-content:center;background:transparent}
+  .mp-des svg{width:20px;height:20px}
+  .dp-tools{display:flex}
 }
 #prog{position:fixed;left:0;bottom:0;height:2px;background:rgba(255,255,255,.55);width:0;z-index:21}
 #toast{position:fixed;top:3vh;left:50%;transform:translateX(-50%);background:#111;border:1px solid #333;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;z-index:40;pointer-events:none}
@@ -517,6 +524,11 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 <div id="dpop" class="hide" role="dialog" aria-label="Pilih desain">
   <div class="dp-head"><b>Desain</b><span>Tekan D buat ganti cepat</span></div>
   <div class="dp-grid"></div>
+  <div class="dp-tools">
+    <span class="dp-lbl">Sinkron lirik</span>
+    <div class="mp-sync"><button id="bSm2" type="button" aria-label="Lirik lebih cepat">−</button><span id="syncV2">0.0s</span><button id="bSp2" type="button" aria-label="Lirik lebih lambat">+</button></div>
+    <button id="bFull2" class="pillb" type="button">Fullscreen</button>
+  </div>
 </div>
 <div id="bar" class="hide">
   <div class="mp-art" id="mpArt"></div>
@@ -956,7 +968,7 @@ S.liquid={build(r,l){r.className='scene liquid rp';
     const ob=orbs.map(([z,R,f,du])=>{const dl=`calc(${ph(du)} - ${(f*du).toFixed(2)}s)`;
       return `<div class="orb" style="animation-duration:${du}s;animation-delay:${dl}"><b style="width:${z}vmin;height:${z}vmin;left:${R}vw;top:${-z/2}vmin;margin-left:${-z/2}vmin;animation-duration:${du}s;animation-delay:${dl}"></b></div>`}).join('');
     r.innerHTML=`<div class="gbk"><div class="st" style="animation-delay:${ph(5)}"></div>${ob}</div><div class="rings">${'<i></i>'.repeat(24)}</div><div class="chips">${l.words.map(w=>`<span class="chip gl2 dim">${esc(w.w)}</span>`).join('')}</div>`;
-    fit(r.querySelector('.chips'),innerWidth*.84,innerHeight*.78,innerHeight*.1);
+    fit(r.querySelector('.chips'),innerWidth*.84,innerHeight*(innerWidth<innerHeight?.62:.72),innerHeight*.1);
     this.cs=[...r.querySelectorAll('.chip')];this.home=this.cs.map(c=>{const b=c.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]});
     this.pool=[...r.querySelectorAll('.rings i')];this.rings=[];this.fired={};this.l=l;
     r.addEventListener('pointerdown',e=>{this.rings.push([now(),e.clientX,e.clientY,.8])})},
@@ -1084,7 +1096,7 @@ $('#bPlay').onclick=()=>playing?pause():play();
 $('#bRestart').onclick=()=>{if(mode==='tap'){lines.forEach(l=>{l.t=1e9;l.words=[];delete l.end});tapIdx=-1;$('#bCopy').style.display='none'}seek(0);if(!playing)play()};
 $('#bTap').onclick=tap;
 $('#bCopy').onclick=exportLRC;
-if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('#bFull').style.display='none';
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){$('#bFull').style.display='none';$('#bFull2').style.display='none'}
 $('#bFull').onclick=()=>{const d=document,e=d.documentElement;
   if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
   else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const p=f.call(e);p&&p.catch&&p.catch(()=>{})}}};
@@ -1113,7 +1125,7 @@ addEventListener('keydown',e=>{
 addEventListener('resize',()=>{landSync();curLine=-2;['scroll','karaoke','glass'].forEach(k=>{if(S[k])S[k].cur=-9})});
 $('#dsel').onchange=e=>applyDesign(e.target.value,true);
 $('#dsel2').onchange=e=>{applyDesign(e.target.value);e.target.blur()};
-$('#bSm').onclick=()=>nudge(-.1);
+$('#bSm').onclick=()=>nudge(-.1);$('#bSm2').onclick=()=>nudge(-.1);$('#bSp2').onclick=()=>nudge(.1);$('#bFull2').onclick=()=>{closePop();$('#bFull').click()};
 $('#bSp').onclick=()=>nudge(.1);
 
 /* ---------- storage ---------- */
@@ -1274,7 +1286,7 @@ addEventListener('pointerdown',e=>{if(popOpen&&!dpop.contains(e.target)&&!$('#bD
 addEventListener('keydown',e=>{if(popOpen&&e.key==='Escape'){e.stopPropagation();closePop()}},true);
 /* ---------- mini player (Apple Music style) ---------- */
 const fmtT=x=>{x=Math.max(0,x|0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-function syncLabel(){const v=$('#syncV');if(v)v.textContent=(offset>0?'+':'')+offset.toFixed(1)+'s'}
+function syncLabel(){const t=(offset>0?'+':'')+offset.toFixed(1)+'s';['#syncV','#syncV2'].forEach(id=>{const v=$(id);if(v)v.textContent=t})}
 let mpKey='';
 function miniPlayer(){
   const sv=src==='spotify'&&sp.id,t=sv?sp.title:'Lyric Visualizer',a=sv?sp.artist:(src==='spotify'?'Spotify':'Mode manual'),art=sv&&sp.art?sp.art:'';
