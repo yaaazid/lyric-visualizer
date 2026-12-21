@@ -567,6 +567,16 @@ code{background:#2a2938;padding:1px 5px;border-radius:4px;font-size:12px}
 .mob .scroll .sl{filter:none!important;transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .7s ease}
 .mob .scroll .sl.act .sw.on,.mob .c3 .cu .sw.on,.mob .vinyl .vl .sw.on{filter:none}
 .mob .scroll .sw,.mob .c3 .cu .sw,.mob .vinyl .vl .sw{transition:--p .09s linear,transform .6s cubic-bezier(.22,1,.36,1)}
+/* phone: design menu stays light */
+html.mob #dpop{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(44,44,52,.96),rgba(22,22,28,.97));
+  will-change:transform,opacity;contain:layout paint;transform-origin:var(--ox,50%) 100%}
+html.mob #dpop>.lgrain,html.mob #dpop>.lgrim{display:none}
+html.mob #dpop.in{animation:popInM .26s cubic-bezier(.2,.9,.3,1) both}
+html.mob #dpop.in .dp-c{animation:none}
+html.mob #dpop.hide{transition:opacity .16s ease,transform .18s ease,visibility 0s linear .18s;transform:translateY(8px) scale(.96)}
+html.mob .dp-c img{transition:none}
+@keyframes popInM{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+button,.dp-c{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -1361,7 +1371,8 @@ let lxRaf=0;addEventListener('pointermove',e=>{if(MOBILE||lxRaf)return;lxRaf=req
 /* ---------- design menu (popover) ---------- */
 const DORDER=['mix','karaoke','scroll','glass','vinyl','chrome','liquid','holo','y2k','stack','terminal'];
 const dpop=$('#dpop');let popOpen=false;
-dpop.querySelector('.dp-grid').innerHTML=DORDER.map(d=>`<button class="dp-c" type="button" data-d="${d}"><img src="thumbs/${d}.webp" alt="" loading="lazy" width="480" height="270"><span>${DNAME[d]}</span></button>`).join('');
+dpop.querySelector('.dp-grid').innerHTML=DORDER.map(d=>`<button class="dp-c" type="button" data-d="${d}"><img src="thumbs/${d}.webp" alt="" decoding="async" width="480" height="270"><span>${DNAME[d]}</span></button>`).join('');
+dpop.querySelectorAll('.dp-c img').forEach(i=>{i.decode&&i.decode().catch(()=>{})});
 dpop.querySelectorAll('.dp-c').forEach(c=>c.onclick=()=>{applyDesign(c.dataset.d);closePop()});
 function markPop(){dpop.querySelectorAll('.dp-c').forEach(c=>c.classList.toggle('sel',c.dataset.d===design))}
 function openPop(){
@@ -1371,7 +1382,7 @@ function openPop(){
   dpop.style.left=left+'px';dpop.style.bottom=(innerHeight-bar.top+10)+'px';dpop.style.setProperty('--ox',(b.left+b.width/2-left)+'px');
   $('#bDes').classList.add('on');$('#bDes').setAttribute('aria-expanded','true');
   void dpop.offsetWidth;dpop.classList.add('in');
-  dpop.querySelectorAll('.dp-c').forEach((c,k)=>c.style.animationDelay=(120+k*22)+'ms');
+  if(!MOBILE)dpop.querySelectorAll('.dp-c').forEach((c,k)=>c.style.animationDelay=(120+k*22)+'ms');
   clearTimeout(hideT);
 }
 function closePop(){if(!popOpen)return;popOpen=false;dpop.classList.remove('in');dpop.classList.add('hide');$('#bDes').classList.remove('on');$('#bDes').setAttribute('aria-expanded','false');showBar()}
