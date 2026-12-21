@@ -760,7 +760,7 @@ S.vinyl={build(r,l,li){r.className='scene vinyl';const art=src==='spotify'&&sp.a
     const tx=r.querySelector('.txt');fit(r.querySelector('.vl'),tx.clientWidth,innerHeight*.34,innerWidth<innerHeight?innerWidth*.085:Math.min(innerWidth*.042,innerHeight*.075));
     this.ws=[...r.querySelectorAll('.vl .sw')];this.last=[]},
   word(r,l,wi){this.ws.forEach((x,k)=>x.classList.toggle('on',k===wi))},
-  tick(r,el,l,t){const d=r.querySelector('.disc');if(d)d.style.transform=`rotate(${t*198}deg)`;
+  tick(r,el,l,t){const d=r.querySelector('.disc');if(d)d.style.transform=`rotate(${t*40}deg)`;
     l.words.forEach((w,k)=>{const x=this.ws[k];if(!x)return;const nx=k+1<l.words.length?l.words[k+1].t:Math.min(l.end,w.t+1);
       const q=Math.max(0,Math.min(1,(t-w.t)/Math.min(1.1,Math.max(.12,nx-w.t))));const v=(-20+q*120).toFixed(1)+'%';
       if(this.last[k]!==v){this.last[k]=v;x.style.setProperty('--p',v)}})}};
