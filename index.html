@@ -172,14 +172,13 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-u
 .chrome .hz{position:absolute;left:0;right:0;top:60%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);box-shadow:0 0 34px 6px rgba(170,195,255,.22)}
 .chrome .wr{margin-top:-14vh}
 .chrome .wr{display:grid;will-change:transform}
-.chrome .wr>div{grid-area:1/1}
-.chrome .w2{font-family:'Archivo Black',sans-serif;letter-spacing:.03em;padding:0 .15em;line-height:1;white-space:nowrap;color:transparent;pointer-events:none;
-  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%) 160% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;mix-blend-mode:overlay;animation:chsh 3.6s ease-in-out infinite}
+.chrome .wr>*{grid-area:1/1}
+.chrome .w2{pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.85) 50%,transparent 58%) 160% 0/260% 100% no-repeat;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:overlay;animation:chsh 3.6s ease-in-out infinite}
 @keyframes chsh{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}
-.chrome .w{font-family:'Archivo Black',sans-serif;color:#fff;letter-spacing:.03em;padding:0 .15em;filter:url(#chf);
-  -webkit-box-reflect:below -.02em linear-gradient(transparent 50%,rgba(255,255,255,.18))}
+.chrome .w{display:block;-webkit-box-reflect:below -24% linear-gradient(transparent 55%,rgba(255,255,255,.16))}
 @keyframes merc{0%{background-position:150% 0,0 0}50%{background-position:-60% 0,0 100%}100%{background-position:150% 0,0 0}}
-.chrome .drop{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 8%,#c9d1dc 22%,#3a404b 55%,#0b0d12 75%,#7d8696 100%);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:bobd 6s ease-in-out infinite alternate}
+.chrome .drop{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 8%,#c9d1dc 22%,#3a404b 55%,#0b0d12 75%,#7d8696 100%);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 @keyframes bobd{to{transform:translateY(-3vh) scale(1.08,.94)}}
 .chrome .ln{position:absolute;bottom:11vh;left:8vw;right:8vw;text-align:center;font-family:'Archivo Black',sans-serif;font-size:min(3vw,4.4vh);line-height:1.2;color:rgba(200,210,225,.2)}
 .chrome .ln span.on{background:linear-gradient(180deg,#fff,#8c95a5 52%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -621,15 +620,28 @@ const CHF=`<svg width="0" height="0" style="position:absolute"><filter id="chf" 
 <feMerge><feMergeNode in="shadow"/><feMergeNode in="chrome"/></feMerge></filter></svg>`;
 S.chrome={build(r,l){r.className='scene chrome';
     const dr=[[14,66,5],[22,74,2.4],[80,70,4],[88,62,2],[70,78,1.6]].map(([x,y,z],k)=>`<i class="drop" style="left:${x}%;top:${y}%;width:${z}vh;height:${z}vh;animation-delay:-${k*1.3}s"></i>`).join('');
-    r.innerHTML=CHF+`<div class="hz"></div>${dr}<div class="wr"><div class="w"></div><div class="w2"></div></div><div class="ln">${wl(l)}</div>`;
+    r.innerHTML=CHF+`<div class="hz"></div>${dr}<div class="wr"><canvas class="w" width="1" height="1"></canvas><div class="w2"></div></div><div class="ln">${wl(l)}</div>`;
     this.hit=performance.now();const q=c=>[...r.querySelectorAll('.'+c)];
     this.f={d:q('k-d'),b1:q('k-b1'),b2:q('k-b2'),ss:q('k-ss'),la:q('k-la'),sa:q('k-sa'),sb:q('k-sb'),so:q('k-so')};this.k=1},
   scaleF(){const k=this.k,f=this.f,set=(a,n,v)=>a.forEach(e=>e.setAttribute(n,v));
     set(f.b1,'stdDeviation',(4*k).toFixed(2));set(f.b2,'stdDeviation',(12*k).toFixed(2));set(f.ss,'surfaceScale',(10*k).toFixed(2));
     set(f.sb,'stdDeviation',(12*k).toFixed(2));set(f.so,'dy',(18*k).toFixed(1))},
-  word(r,l,wi){bigWord(r,l,wi,innerWidth*.86,innerHeight*.3,innerHeight*.26,'pop');hl(r,'.ln',wi);this.hit=performance.now();
-    const w=r.querySelector('.w'),w2=r.querySelector('.w2'),fs=parseFloat(w.style.fontSize)||200;w2.textContent=w.textContent;w2.style.fontSize=w.style.fontSize;
-    this.k=fs/200;this.scaleF();this.f.d.forEach(e=>e.setAttribute('scale',(8*this.k).toFixed(1)))}};
+  word(r,l,wi){hl(r,'.ln',wi);
+    const wr=r.querySelector('.wr'),cv=r.querySelector('.w'),w2=r.querySelector('.w2'),ctx=cv.getContext('2d');
+    if(wi<0){cv.width=cv.height=1;w2.style.width=w2.style.height='0';return}
+    // render the chrome word ONCE into a canvas (the SVG filter is heavy; running it per frame stalls big screens)
+    const txt=l.words[wi].w,dpr=Math.min(devicePixelRatio||1,1.5),font=fs=>`${fs}px "Archivo Black",sans-serif`;
+    let fs=innerHeight*.26;ctx.font=font(fs);if('letterSpacing' in ctx)ctx.letterSpacing=(fs*.03)+'px';
+    let tw=ctx.measureText(txt).width;const maxW=innerWidth*.8;if(tw>maxW){fs*=maxW/tw;tw=maxW}
+    const pad=fs*.3,W=Math.ceil(tw+pad*2),H=Math.ceil(fs*1.5);
+    cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+    this.k=fs*dpr/200;this.scaleF();this.f.d.forEach(e=>e.setAttribute('scale',(8*this.k).toFixed(1)));
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font=font(fs);if('letterSpacing' in ctx)ctx.letterSpacing=(fs*.03)+'px';
+    ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';
+    if('filter' in ctx)ctx.filter='url(#chf)';ctx.fillText(txt,pad,fs*1.02);ctx.filter='none';
+    w2.style.width=W+'px';w2.style.height=H+'px';
+    try{const m=`url(${cv.toDataURL()})`;w2.style.webkitMaskImage=m;w2.style.maskImage=m}catch(e){}
+    wr.classList.remove('pop');void wr.offsetWidth;wr.classList.add('pop')}};
 
 const mbg=()=>'<div class="mb"><b></b><b></b><b></b></div>';
 const LGX=/Chrome\//.test(navigator.userAgent)&&!/Firefox|FxiOS/.test(navigator.userAgent);
